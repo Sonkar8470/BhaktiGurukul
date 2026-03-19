@@ -1,8 +1,17 @@
 import { useState } from "react";
 import { Menu, X, Facebook, Instagram, Twitter, Youtube } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom";
 
-const navLinks = ["Home", "About", "Teachings", "Courses", "Events", "Blog", "Contact"];
+const navLinks = [
+  { label: "Home", href: "/" },
+  { label: "About", href: "/about" },
+  { label: "Teachings", href: "/#teachings" },
+  { label: "Courses", href: "/#courses" },
+  { label: "Events", href: "/#events" },
+  { label: "Blog", href: "/#blog" },
+  { label: "Contact", href: "/#contact" },
+];
 
 const SiteHeader = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -19,13 +28,13 @@ const SiteHeader = () => {
         {/* Desktop Nav */}
         <nav className="hidden lg:flex items-center gap-8">
           {navLinks.map((link) => (
-            <a
-              key={link}
-              href={`#${link.toLowerCase()}`}
+            <Link
+              key={link.label}
+              to={link.href}
               className="font-body text-sm tracking-wide text-foreground/80 hover:text-primary transition-colors relative after:absolute after:bottom-[-2px] after:left-0 after:w-0 after:h-[2px] after:bg-primary after:transition-all hover:after:w-full"
             >
-              {link}
-            </a>
+              {link.label}
+            </Link>
           ))}
         </nav>
 
@@ -60,9 +69,9 @@ const SiteHeader = () => {
           >
             <nav className="flex flex-col px-6 py-4 gap-3">
               {navLinks.map((link) => (
-                <a key={link} href={`#${link.toLowerCase()}`} className="font-body text-sm text-foreground/80 hover:text-primary py-2">
-                  {link}
-                </a>
+                <Link key={link.label} to={link.href} className="font-body text-sm text-foreground/80 hover:text-primary py-2">
+                  {link.label}
+                </Link>
               ))}
               <button className="bg-gradient-gold text-primary-foreground font-body text-sm font-medium px-5 py-2.5 rounded-full mt-2 w-fit">
                 Get Started
