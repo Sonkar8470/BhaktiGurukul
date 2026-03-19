@@ -1,8 +1,17 @@
 import { useState } from "react";
 import { Menu, X, Facebook, Instagram, Twitter, Youtube } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom";
 
-const navLinks = ["Home", "About", "Teachings", "Courses", "Events", "Blog", "Contact"];
+const navLinks = [
+  { label: "Home", href: "/" },
+  { label: "About", href: "/about" },
+  { label: "Teachings", href: "/#teachings" },
+  { label: "Courses", href: "/#courses" },
+  { label: "Events", href: "/#events" },
+  { label: "Blog", href: "/#blog" },
+  { label: "Contact", href: "/#contact" },
+];
 
 const SiteHeader = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
