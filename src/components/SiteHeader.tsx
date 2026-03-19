@@ -69,9 +69,9 @@ const SiteHeader = () => {
           >
             <nav className="flex flex-col px-6 py-4 gap-3">
               {navLinks.map((link) => (
-                <a key={link} href={`#${link.toLowerCase()}`} className="font-body text-sm text-foreground/80 hover:text-primary py-2">
-                  {link}
-                </a>
+                <Link key={link.label} to={link.href} className="font-body text-sm text-foreground/80 hover:text-primary py-2">
+                  {link.label}
+                </Link>
               ))}
               <button className="bg-gradient-gold text-primary-foreground font-body text-sm font-medium px-5 py-2.5 rounded-full mt-2 w-fit">
                 Get Started
