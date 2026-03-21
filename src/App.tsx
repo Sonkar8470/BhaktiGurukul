@@ -9,6 +9,7 @@ import Blog from "./pages/Blog.tsx";
 import BlogPost from "./pages/BlogPost.tsx";
 import Courses from "./pages/Courses.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import Admin from "./pages/Admin.tsx";
 const queryClient = new QueryClient();
 
 const App = () => (
