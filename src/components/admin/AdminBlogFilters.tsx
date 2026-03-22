@@ -84,7 +84,7 @@ const AdminBlogFilters = ({
           </SelectContent>
         </Select>
 
-        <Button className="bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-body gap-1">
+        <Button onClick={() => useNav("/admin/blogs/new")} className="bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-body gap-1">
           + New Blog
         </Button>
       </div>
