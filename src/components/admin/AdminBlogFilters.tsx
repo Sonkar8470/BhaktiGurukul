@@ -35,6 +35,7 @@ const AdminBlogFilters = ({
   categories,
   selectedCount,
 }: Props) => {
+  const useNav = useNavigate();
   return (
     <div className="space-y-3">
       {/* Row 1: filters + search + new blog */}
