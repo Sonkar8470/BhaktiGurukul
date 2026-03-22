@@ -10,6 +10,7 @@ import BlogPost from "./pages/BlogPost.tsx";
 import Courses from "./pages/Courses.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import Admin from "./pages/Admin.tsx";
+import AdminBlogs from "./pages/AdminBlogs.tsx";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -25,6 +26,7 @@ const App = () => (
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/courses" element={<Courses />} />
           <Route path="/admin" element={<Admin />} />
+          <Route path="/admin/blogs" element={<AdminBlogs />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
