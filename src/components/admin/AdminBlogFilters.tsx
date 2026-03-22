@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { Search, Upload, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,7 @@ const AdminBlogFilters = ({
   categories,
   selectedCount,
 }: Props) => {
+  const useNav = useNavigate();
   return (
     <div className="space-y-3">
       {/* Row 1: filters + search + new blog */}
@@ -83,7 +85,7 @@ const AdminBlogFilters = ({
           </SelectContent>
         </Select>
 
-        <Button className="bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-body gap-1">
+        <Button onClick={() => useNav("/admin/blogs/new")} className="bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-body gap-1">
           + New Blog
         </Button>
       </div>
