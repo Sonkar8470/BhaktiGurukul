@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Menu, X, Facebook, Instagram, Twitter, Youtube } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
+import ThemeToggle from "./ThemeToggle";
 
 const navLinks = [
   { label: "Home", href: "/" },
