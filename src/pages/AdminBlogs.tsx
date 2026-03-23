@@ -1,6 +1,5 @@
 import { useState, useMemo } from "react";
-import AdminSidebar from "@/components/admin/AdminSidebar";
-import AdminHeader from "@/components/admin/AdminHeader";
+import AdminLayout from "@/components/admin/AdminLayout";
 import AdminBlogFilters from "@/components/admin/AdminBlogFilters";
 import AdminBlogTableView from "@/components/admin/AdminBlogTableView";
 import AdminBlogEmpty from "@/components/admin/AdminBlogEmpty";
@@ -71,46 +70,37 @@ const AdminBlogs = () => {
     );
 
   return (
-    <div className="min-h-screen bg-background flex">
-      <AdminSidebar />
-      <div className="flex-1 ml-56">
-        <AdminHeader />
-        <main className="p-6 space-y-5">
-          {/* Title row */}
-          <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-heading font-bold text-foreground">
-              Blog Management
-            </h1>
-          </div>
-
-          {/* Filters */}
-          <AdminBlogFilters
-            search={search}
-            onSearchChange={setSearch}
-            categoryFilter={categoryFilter}
-            onCategoryChange={setCategoryFilter}
-            statusFilter={statusFilter}
-            onStatusChange={setStatusFilter}
-            sortOrder={sortOrder}
-            onSortChange={setSortOrder}
-            categories={categories}
-            selectedCount={selectedIds.length}
+    <AdminLayout>
+      <main className="p-6 space-y-5">
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-heading font-bold text-foreground">
+            Blog Management
+          </h1>
+        </div>
+        <AdminBlogFilters
+          search={search}
+          onSearchChange={setSearch}
+          categoryFilter={categoryFilter}
+          onCategoryChange={setCategoryFilter}
+          statusFilter={statusFilter}
+          onStatusChange={setStatusFilter}
+          sortOrder={sortOrder}
+          onSortChange={setSortOrder}
+          categories={categories}
+          selectedCount={selectedIds.length}
+        />
+        {filtered.length > 0 ? (
+          <AdminBlogTableView
+            blogs={filtered}
+            selectedIds={selectedIds}
+            onToggleSelect={toggleSelect}
+            onToggleAll={toggleAll}
           />
-
-          {/* Table or empty */}
-          {filtered.length > 0 ? (
-            <AdminBlogTableView
-              blogs={filtered}
-              selectedIds={selectedIds}
-              onToggleSelect={toggleSelect}
-              onToggleAll={toggleAll}
-            />
-          ) : (
-            <AdminBlogEmpty />
-          )}
-        </main>
-      </div>
-    </div>
+        ) : (
+          <AdminBlogEmpty />
+        )}
+      </main>
+    </AdminLayout>
   );
 };
 
