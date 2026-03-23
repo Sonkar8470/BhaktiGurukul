@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "@/hooks/use-toast";
+import { AdminSidebarProvider, useSidebarState } from "@/components/admin/AdminSidebarContext";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import EditorTopBar from "@/components/admin/editor/EditorTopBar";
 import EditorTitleInput from "@/components/admin/editor/EditorTitleInput";
@@ -8,8 +9,9 @@ import EditorImageUpload from "@/components/admin/editor/EditorImageUpload";
 import EditorContent from "@/components/admin/editor/EditorContent";
 import EditorSidebar from "@/components/admin/editor/EditorSidebar";
 
-const AdminBlogEditor = () => {
+const AdminBlogEditorInner = () => {
   const navigate = useNavigate();
+  const { collapsed } = useSidebarState();
   const [title, setTitle] = useState("");
   const [featuredImage, setFeaturedImage] = useState<string | null>(null);
   const [content, setContent] = useState("");
@@ -48,7 +50,6 @@ const AdminBlogEditor = () => {
     }, 800);
   }, [title]);
 
-  // Auto-save every 30s
   useEffect(() => {
     if (title || content) {
       clearTimeout(autoSaveTimer.current);
@@ -57,7 +58,6 @@ const AdminBlogEditor = () => {
     return () => clearTimeout(autoSaveTimer.current);
   }, [title, content, saveDraft]);
 
-  // Ctrl+S
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "s") {
@@ -72,7 +72,7 @@ const AdminBlogEditor = () => {
   return (
     <div className="min-h-screen bg-background flex">
       <AdminSidebar />
-      <div className="ml-56 flex-1 flex flex-col">
+      <div className={`flex-1 flex flex-col transition-all duration-300 ${collapsed ? "ml-16" : "ml-56"}`}>
         <EditorTopBar
           onSaveDraft={saveDraft}
           onPublish={publish}
@@ -80,10 +80,8 @@ const AdminBlogEditor = () => {
           isSaving={isSaving}
           lastSaved={lastSaved ?? undefined}
         />
-
         <div className="flex-1 p-6">
           <div className="max-w-6xl mx-auto flex gap-6">
-            {/* Main Editor */}
             <div className="flex-1 min-w-0 space-y-6">
               {isPreview ? (
                 <div className="bg-card rounded-xl border border-border p-8 space-y-6">
@@ -118,8 +116,6 @@ const AdminBlogEditor = () => {
                 </>
               )}
             </div>
-
-            {/* Sidebar */}
             <div className="w-72 shrink-0 hidden lg:block">
               <EditorSidebar
                 status={status}
@@ -144,5 +140,11 @@ const AdminBlogEditor = () => {
     </div>
   );
 };
+
+const AdminBlogEditor = () => (
+  <AdminSidebarProvider>
+    <AdminBlogEditorInner />
+  </AdminSidebarProvider>
+);
 
 export default AdminBlogEditor;
