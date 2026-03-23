@@ -10,7 +10,7 @@ const navLinks = [
   { label: "Courses", href: "/courses" },
   { label: "Events", href: "/#events" },
   { label: "Blog", href: "/blog" },
-  { label: "Contact", href: "/#contact" },
+  { label: "Contact", href: "/contact" },
 ];
 
 const SiteHeader = () => {
