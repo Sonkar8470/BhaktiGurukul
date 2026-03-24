@@ -7,7 +7,7 @@ import ThemeToggle from "./ThemeToggle";
 const navLinks = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
-  { label: "Teachings", href: "/#teachings" },
+  { label: "Teachings", href: "/teachings" },
   { label: "Courses", href: "/courses" },
   { label: "Events", href: "/#events" },
   { label: "Blog", href: "/blog" },
