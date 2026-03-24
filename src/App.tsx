@@ -15,6 +15,8 @@ import NotFound from "./pages/NotFound.tsx";
 import Admin from "./pages/Admin.tsx";
 import AdminBlogs from "./pages/AdminBlogs.tsx";
 import AdminBlogEditor from "./pages/AdminBlogEditor.tsx";
+import AdminCourses from "./pages/AdminCourses.tsx";
+import AdminMedia from "./pages/AdminMedia.tsx";
 const queryClient = new QueryClient();
 
 const App = () => (
