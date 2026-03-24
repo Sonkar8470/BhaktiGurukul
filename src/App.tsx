@@ -37,6 +37,8 @@ const App = () => (
             <Route path="/admin" element={<Admin />} />
             <Route path="/admin/blogs" element={<AdminBlogs />} />
             <Route path="/admin/blogs/new" element={<AdminBlogEditor />} />
+            <Route path="/admin/courses" element={<AdminCourses />} />
+            <Route path="/admin/media" element={<AdminMedia />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
