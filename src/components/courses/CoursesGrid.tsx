@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import coursePranayama from "@/assets/course-pranayama.jpg";
 import courseYogaPeace from "@/assets/course-yoga-peace.jpg";
 import courseYogicLifestyle from "@/assets/course-yogic-lifestyle.jpg";
 import courseHealthy from "@/assets/course-healthy-mind.jpg";
+import EnrollDialog from "./EnrollDialog";
 
 const courses = [
   {
