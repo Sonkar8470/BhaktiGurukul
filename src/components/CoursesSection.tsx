@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import courseMeditation from "@/assets/course-meditation.jpg";
 import courseGita from "@/assets/course-gita.jpg";
 import courseLifestyle from "@/assets/course-lifestyle.jpg";
+import EnrollDialog from "./courses/EnrollDialog";
 
 const courses = [
   { image: courseMeditation, title: "Meditation Mastery", duration: "20 days", price: "₹4,999" },
