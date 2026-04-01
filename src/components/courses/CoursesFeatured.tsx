@@ -106,6 +106,7 @@ const CoursesFeatured = () => {
         </div>
       </div>
     </section>
+    </>
   );
 };
 

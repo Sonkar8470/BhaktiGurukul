@@ -54,6 +54,7 @@ const CoursesSection = () => {
         </div>
       </div>
     </section>
+    </>
   );
 };
 

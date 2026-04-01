@@ -82,6 +82,7 @@ const CoursesGrid = ({ category }: CoursesGridProps) => {
         ))}
       </div>
     </section>
+    </>
   );
 };
 
