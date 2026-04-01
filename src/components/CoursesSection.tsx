@@ -12,7 +12,11 @@ const courses = [
 ];
 
 const CoursesSection = () => {
+  const [enrollCourse, setEnrollCourse] = useState<{ title: string; duration?: string } | null>(null);
+
   return (
+    <>
+    <EnrollDialog open={!!enrollCourse} onOpenChange={(v) => !v && setEnrollCourse(null)} courseTitle={enrollCourse?.title ?? ""} courseDuration={enrollCourse?.duration} />
     <section className="py-20 bg-background" id="courses">
       <div className="container mx-auto px-4 lg:px-8">
         <motion.h2
