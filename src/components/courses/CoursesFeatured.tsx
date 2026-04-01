@@ -53,7 +53,7 @@ const CoursesFeatured = () => {
                 <p className="font-body text-sm text-muted-foreground leading-relaxed mb-4">
                   Learn the timeless wisdom of the Bhagavad Gita to navigate life's challenges with clarity and purpose.
                 </p>
-                <button className="bg-gradient-gold text-primary-foreground font-body text-sm font-semibold px-6 py-2.5 rounded-lg hover:opacity-90 active:scale-[0.97] transition-all duration-150 mb-4">
+                <button onClick={() => setEnrollCourse({ title: "Bhagavad Gita for Modern Life", duration: "8 Weeks" })} className="bg-gradient-gold text-primary-foreground font-body text-sm font-semibold px-6 py-2.5 rounded-lg hover:opacity-90 active:scale-[0.97] transition-all duration-150 mb-4">
                   Enroll Now
                 </button>
               </div>
