@@ -97,7 +97,7 @@ const CoursesFeatured = () => {
                 <p className="font-body text-sm text-muted-foreground leading-relaxed mt-2 mb-4 line-clamp-2">
                   {course.excerpt}
                 </p>
-                <button className="bg-accent text-accent-foreground font-body text-sm font-semibold px-5 py-2 rounded-lg hover:bg-accent/85 active:scale-[0.97] transition-all duration-150">
+                <button onClick={() => setEnrollCourse({ title: course.title, duration: course.duration })} className="bg-accent text-accent-foreground font-body text-sm font-semibold px-5 py-2 rounded-lg hover:bg-accent/85 active:scale-[0.97] transition-all duration-150">
                   Enroll Now
                 </button>
               </div>
