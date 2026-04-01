@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Calendar, Quote } from "lucide-react";
 import courseBhagavadGita from "@/assets/course-bhagavad-gita.jpg";
 import courseFoundations from "@/assets/course-foundations-meditation.jpg";
 import courseYogaPeace from "@/assets/course-yoga-peace.jpg";
+import EnrollDialog from "./EnrollDialog";
 
 const sideCourses = [
   {
