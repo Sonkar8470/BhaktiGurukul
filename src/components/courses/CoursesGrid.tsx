@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import coursePranayama from "@/assets/course-pranayama.jpg";
 import courseYogaPeace from "@/assets/course-yoga-peace.jpg";
 import courseYogicLifestyle from "@/assets/course-yogic-lifestyle.jpg";
 import courseHealthy from "@/assets/course-healthy-mind.jpg";
+import EnrollDialog from "./EnrollDialog";
 
 const courses = [
   {
@@ -40,11 +42,14 @@ interface CoursesGridProps {
 }
 
 const CoursesGrid = ({ category }: CoursesGridProps) => {
+  const [enrollCourse, setEnrollCourse] = useState<{ title: string; duration?: string } | null>(null);
   const filtered = category === "all" ? courses : courses.filter(c => c.category === category);
 
   if (filtered.length === 0) return null;
 
   return (
+    <>
+    <EnrollDialog open={!!enrollCourse} onOpenChange={(v) => !v && setEnrollCourse(null)} courseTitle={enrollCourse?.title ?? ""} courseDuration={enrollCourse?.duration} />
     <section className="py-6">
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {filtered.map((course, i) => (
@@ -69,7 +74,7 @@ const CoursesGrid = ({ category }: CoursesGridProps) => {
               <p className="font-body text-sm text-muted-foreground leading-relaxed mt-2 mb-4 line-clamp-2">
                 {course.excerpt}
               </p>
-              <button className="bg-accent text-accent-foreground font-body text-sm font-semibold px-5 py-2 rounded-lg hover:bg-accent/85 active:scale-[0.97] transition-all duration-150">
+              <button onClick={() => setEnrollCourse({ title: course.title, duration: course.duration })} className="bg-accent text-accent-foreground font-body text-sm font-semibold px-5 py-2 rounded-lg hover:bg-accent/85 active:scale-[0.97] transition-all duration-150">
                 Enroll Now
               </button>
             </div>
@@ -77,6 +82,7 @@ const CoursesGrid = ({ category }: CoursesGridProps) => {
         ))}
       </div>
     </section>
+    </>
   );
 };
 

@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import courseMeditation from "@/assets/course-meditation.jpg";
 import courseGita from "@/assets/course-gita.jpg";
 import courseLifestyle from "@/assets/course-lifestyle.jpg";
+import EnrollDialog from "./courses/EnrollDialog";
 
 const courses = [
   { image: courseMeditation, title: "Meditation Mastery", duration: "20 days", price: "₹4,999" },
@@ -10,7 +12,11 @@ const courses = [
 ];
 
 const CoursesSection = () => {
+  const [enrollCourse, setEnrollCourse] = useState<{ title: string; duration?: string } | null>(null);
+
   return (
+    <>
+    <EnrollDialog open={!!enrollCourse} onOpenChange={(v) => !v && setEnrollCourse(null)} courseTitle={enrollCourse?.title ?? ""} courseDuration={enrollCourse?.duration} />
     <section className="py-20 bg-background" id="courses">
       <div className="container mx-auto px-4 lg:px-8">
         <motion.h2
@@ -39,7 +45,7 @@ const CoursesSection = () => {
               <div className="p-6">
                 <h3 className="font-heading text-xl font-semibold text-foreground mb-1">{course.title}</h3>
                 <p className="font-body text-sm text-muted-foreground mb-4">{course.duration} · {course.price}</p>
-                <button className="bg-gradient-gold text-primary-foreground font-body text-sm font-medium px-5 py-2 rounded-full hover:opacity-90 transition-opacity">
+                <button onClick={() => setEnrollCourse({ title: course.title, duration: course.duration })} className="bg-gradient-gold text-primary-foreground font-body text-sm font-medium px-5 py-2 rounded-full hover:opacity-90 transition-opacity">
                   Enroll Now
                 </button>
               </div>
@@ -48,6 +54,7 @@ const CoursesSection = () => {
         </div>
       </div>
     </section>
+    </>
   );
 };
 
