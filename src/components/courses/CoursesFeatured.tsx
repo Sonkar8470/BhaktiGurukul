@@ -22,7 +22,11 @@ const sideCourses = [
 ];
 
 const CoursesFeatured = () => {
+  const [enrollCourse, setEnrollCourse] = useState<{ title: string; duration?: string } | null>(null);
+
   return (
+    <>
+    <EnrollDialog open={!!enrollCourse} onOpenChange={(v) => !v && setEnrollCourse(null)} courseTitle={enrollCourse?.title ?? ""} courseDuration={enrollCourse?.duration} />
     <section className="py-10">
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Featured large card */}
