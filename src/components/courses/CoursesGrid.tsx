@@ -42,11 +42,14 @@ interface CoursesGridProps {
 }
 
 const CoursesGrid = ({ category }: CoursesGridProps) => {
+  const [enrollCourse, setEnrollCourse] = useState<{ title: string; duration?: string } | null>(null);
   const filtered = category === "all" ? courses : courses.filter(c => c.category === category);
 
   if (filtered.length === 0) return null;
 
   return (
+    <>
+    <EnrollDialog open={!!enrollCourse} onOpenChange={(v) => !v && setEnrollCourse(null)} courseTitle={enrollCourse?.title ?? ""} courseDuration={enrollCourse?.duration} />
     <section className="py-6">
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {filtered.map((course, i) => (
