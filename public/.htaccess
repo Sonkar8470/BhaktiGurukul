@@ -1,11 +1,24 @@
+<IfModule mod_negotiation.c>
+  Options -MultiViews
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType text/javascript .js .mjs
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  RewriteRule ^index\.html$ - [L]
 
   # Let existing files and directories pass through.
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
+
+  # Never rewrite common static assets to index.html.
+  RewriteRule \.(?:js|mjs|css|map|json|txt|xml|png|jpe?g|gif|svg|webp|avif|ico|woff2?|ttf|eot)$ - [L,NC]
 
   # SPA fallback: route all other requests to index.html.
   RewriteRule ^ index.html [L]
