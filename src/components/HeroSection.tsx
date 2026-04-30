@@ -12,7 +12,6 @@ const HeroSection = () => {
           src={heroBg}
           alt="Spiritual landscape"
           className="w-full h-full object-cover"
-          fetchPriority="high"
           decoding="async"
         />
         <div className="absolute inset-0" style={{ background: "var(--gradient-hero)" }} />
@@ -32,7 +31,6 @@ const HeroSection = () => {
               alt="Spiritual guru in meditation"
               className="h-[500px] object-contain drop-shadow-2xl"
               loading="lazy"
-              fetchPriority="low"
               decoding="async"
             />
           </motion.div>
@@ -68,7 +66,6 @@ const HeroSection = () => {
               alt="Woman meditating"
               className="h-[450px] object-contain drop-shadow-2xl"
               loading="lazy"
-              fetchPriority="low"
               decoding="async"
             />
           </motion.div>
