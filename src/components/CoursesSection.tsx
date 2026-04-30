@@ -40,7 +40,13 @@ const CoursesSection = () => {
               className="bg-card rounded-xl overflow-hidden shadow-card hover:shadow-elevated transition-shadow group"
             >
               <div className="h-52 overflow-hidden">
-                <img src={course.image} alt={course.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <img
+                  src={course.image}
+                  alt={course.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
               <div className="p-6">
                 <h3 className="font-heading text-xl font-semibold text-foreground mb-1">{course.title}</h3>

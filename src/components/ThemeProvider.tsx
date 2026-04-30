@@ -7,16 +7,16 @@ interface ThemeContextType {
   setTheme: (t: Theme) => void;
 }
 
-const ThemeContext = createContext<ThemeContextType>({ theme: "system", setTheme: () => {} });
+const ThemeContext = createContext<ThemeContextType>({ theme: "light", setTheme: () => {} });
 
 export const useTheme = () => useContext(ThemeContext);
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const [theme, setTheme] = useState<Theme>(() => {
     if (typeof window !== "undefined") {
-      return (localStorage.getItem("vrajesh-theme") as Theme) || "system";
+      return (localStorage.getItem("vrajesh-theme") as Theme) || "light";
     }
-    return "system";
+    return "light";
   });
 
   useEffect(() => {

@@ -34,7 +34,13 @@ const EventsSection = () => {
               className="bg-card rounded-xl overflow-hidden shadow-card hover:shadow-elevated transition-shadow group"
             >
               <div className="relative h-52 overflow-hidden">
-                <img src={event.image} alt={event.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <img
+                  src={event.image}
+                  alt={event.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  loading="lazy"
+                  decoding="async"
+                />
                 <span className="absolute top-3 left-3 bg-primary/90 text-primary-foreground text-xs font-body font-medium px-3 py-1 rounded-full">
                   {event.label}
                 </span>

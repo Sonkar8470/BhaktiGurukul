@@ -15,7 +15,7 @@ const SiteFooter = () => {
           <div>
             <div className="flex items-center gap-2 mb-4">
               <span className="text-2xl text-gold-light">☸</span>
-              <span className="font-heading text-xl font-semibold text-cream">Vrajesh.com</span>
+              <span className="font-heading text-xl font-semibold text-cream">Bhaktigurukul.com</span>
             </div>
             <p className="font-body text-sm text-cream/60 leading-relaxed mb-6">
               Guiding seekers on the path of spiritual awakening through ancient wisdom and modern practice.
@@ -46,7 +46,7 @@ const SiteFooter = () => {
 
         <div className="border-t border-cream/10 pt-8 text-center">
           <p className="font-body text-xs text-cream/40">
-            © 2024 Vrajesh.com. All rights reserved. Spreading light through wisdom.
+            © 2024 Bhaktigurukul.com. All rights reserved. Spreading light through wisdom.
           </p>
         </div>
       </div>

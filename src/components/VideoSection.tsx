@@ -22,7 +22,13 @@ const VideoSection = () => {
           viewport={{ once: true }}
           className="relative max-w-4xl mx-auto rounded-2xl overflow-hidden shadow-elevated group cursor-pointer"
         >
-          <img src={videoThumb} alt="Guru teaching" className="w-full h-[500px] object-cover" />
+          <img
+            src={videoThumb}
+            alt="Guru teaching"
+            className="w-full h-[500px] object-cover"
+            loading="lazy"
+            decoding="async"
+          />
           <div className="absolute inset-0 bg-warm-brown/30 group-hover:bg-warm-brown/40 transition-colors flex items-center justify-center">
             <div className="w-20 h-20 rounded-full bg-primary/90 flex items-center justify-center group-hover:scale-110 transition-transform">
               <Play className="text-primary-foreground ml-1" size={32} />

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -5,19 +6,27 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import Index from "./pages/Index.tsx";
-import About from "./pages/About.tsx";
-import Blog from "./pages/Blog.tsx";
-import BlogPost from "./pages/BlogPost.tsx";
-import Courses from "./pages/Courses.tsx";
-import Teachings from "./pages/Teachings.tsx";
-import Contact from "./pages/Contact.tsx";
-import NotFound from "./pages/NotFound.tsx";
-import Admin from "./pages/Admin.tsx";
-import AdminBlogs from "./pages/AdminBlogs.tsx";
-import AdminBlogEditor from "./pages/AdminBlogEditor.tsx";
-import AdminCourses from "./pages/AdminCourses.tsx";
-import AdminMedia from "./pages/AdminMedia.tsx";
+
+const About = lazy(() => import("./pages/About.tsx"));
+const Blog = lazy(() => import("./pages/Blog.tsx"));
+const BlogPost = lazy(() => import("./pages/BlogPost.tsx"));
+const Courses = lazy(() => import("./pages/Courses.tsx"));
+const Teachings = lazy(() => import("./pages/Teachings.tsx"));
+const Contact = lazy(() => import("./pages/Contact.tsx"));
+const NotFound = lazy(() => import("./pages/NotFound.tsx"));
+const Admin = lazy(() => import("./pages/Admin.tsx"));
+const AdminBlogs = lazy(() => import("./pages/AdminBlogs.tsx"));
+const AdminBlogEditor = lazy(() => import("./pages/AdminBlogEditor.tsx"));
+const AdminCourses = lazy(() => import("./pages/AdminCourses.tsx"));
+const AdminMedia = lazy(() => import("./pages/AdminMedia.tsx"));
+
 const queryClient = new QueryClient();
+
+const RouteLoader = () => (
+  <div className="min-h-[40vh] flex items-center justify-center bg-background text-muted-foreground font-body text-sm">
+    Loading...
+  </div>
+);
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -26,22 +35,24 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/blog" element={<Blog />} />
-            <Route path="/blog/:slug" element={<BlogPost />} />
-            <Route path="/courses" element={<Courses />} />
-            <Route path="/teachings" element={<Teachings />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/admin" element={<Admin />} />
-            <Route path="/admin/blogs" element={<AdminBlogs />} />
-            <Route path="/admin/blogs/new" element={<AdminBlogEditor />} />
-            <Route path="/admin/courses" element={<AdminCourses />} />
-            <Route path="/admin/media" element={<AdminMedia />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <Suspense fallback={<RouteLoader />}>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/blog" element={<Blog />} />
+              <Route path="/blog/:slug" element={<BlogPost />} />
+              <Route path="/courses" element={<Courses />} />
+              <Route path="/teachings" element={<Teachings />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/admin" element={<Admin />} />
+              <Route path="/admin/blogs" element={<AdminBlogs />} />
+              <Route path="/admin/blogs/new" element={<AdminBlogEditor />} />
+              <Route path="/admin/courses" element={<AdminCourses />} />
+              <Route path="/admin/media" element={<AdminMedia />} />
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
         </BrowserRouter>
       </TooltipProvider>
     </ThemeProvider>

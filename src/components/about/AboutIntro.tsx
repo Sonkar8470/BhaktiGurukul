@@ -11,7 +11,7 @@ const AboutIntro = () => {
           className="max-w-3xl mx-auto text-center"
         >
           <p className="font-body text-base md:text-lg text-muted-foreground leading-relaxed">
-            At Vrajesh, we guide seekers on a path of inner peace and self-realization. Our mission is to inspire and
+            At Bhaktigurukul.com, we guide seekers on a path of inner peace and self-realization. Our mission is to inspire and
             support your spiritual growth, blending ancient wisdom with practical insights for today's world.
           </p>
 

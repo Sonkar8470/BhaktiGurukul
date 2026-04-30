@@ -9,7 +9,7 @@ const navLinks = [
   { label: "About", href: "/about" },
   { label: "Teachings", href: "/teachings" },
   { label: "Courses", href: "/courses" },
-  
+  { label: "Events", href: "/events" },
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];
@@ -23,7 +23,7 @@ const SiteHeader = () => {
         {/* Logo */}
         <a href="#" className="flex items-center gap-2">
           <span className="text-2xl text-primary">☸</span>
-          <span className="font-heading text-xl font-semibold text-foreground tracking-wide">Vrajesh.com</span>
+          <span className="font-heading text-xl font-semibold text-foreground tracking-wide">BhaktiGurukul</span>
         </a>
 
         {/* Desktop Nav */}

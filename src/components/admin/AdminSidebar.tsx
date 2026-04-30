@@ -27,7 +27,7 @@ const AdminSidebar = () => {
         {!collapsed && (
           <Link to="/admin" className="flex items-center gap-2">
             <span className="text-2xl">🕉</span>
-            <span className="font-heading text-xl font-bold text-foreground">Vrajesh</span>
+            <span className="font-heading text-xl font-bold text-foreground">Bhaktigurukul.com</span>
             <span className="text-sm text-muted-foreground font-body">Admin</span>
           </Link>
         )}

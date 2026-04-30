@@ -8,7 +8,13 @@ const HeroSection = () => {
     <section className="relative min-h-[85vh] flex items-center overflow-hidden">
       {/* Background */}
       <div className="absolute inset-0">
-        <img src={heroBg} alt="Spiritual landscape" className="w-full h-full object-cover" />
+        <img
+          src={heroBg}
+          alt="Spiritual landscape"
+          className="w-full h-full object-cover"
+          fetchPriority="high"
+          decoding="async"
+        />
         <div className="absolute inset-0" style={{ background: "var(--gradient-hero)" }} />
       </div>
 
@@ -21,7 +27,14 @@ const HeroSection = () => {
             transition={{ duration: 1, delay: 0.3 }}
             className="hidden lg:flex justify-center"
           >
-            <img src={guruImg} alt="Spiritual guru in meditation" className="h-[500px] object-contain drop-shadow-2xl" />
+            <img
+              src={guruImg}
+              alt="Spiritual guru in meditation"
+              className="h-[500px] object-contain drop-shadow-2xl"
+              loading="lazy"
+              fetchPriority="low"
+              decoding="async"
+            />
           </motion.div>
 
           {/* Center text */}
@@ -50,7 +63,14 @@ const HeroSection = () => {
             transition={{ duration: 1, delay: 0.3 }}
             className="hidden lg:flex justify-center"
           >
-            <img src={yogaWoman} alt="Woman meditating" className="h-[450px] object-contain drop-shadow-2xl" />
+            <img
+              src={yogaWoman}
+              alt="Woman meditating"
+              className="h-[450px] object-contain drop-shadow-2xl"
+              loading="lazy"
+              fetchPriority="low"
+              decoding="async"
+            />
           </motion.div>
         </div>
       </div>
