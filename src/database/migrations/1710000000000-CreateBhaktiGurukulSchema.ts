@@ -79,14 +79,39 @@ export class CreateBhaktiGurukulSchema1710000000000
         email VARCHAR(255) NOT NULL UNIQUE,
         password_hash VARCHAR(255) NOT NULL,
         name VARCHAR(100) NOT NULL,
+        mobile VARCHAR(20) UNIQUE,
+        pin_hash VARCHAR(255),
+        email_verified BOOLEAN NOT NULL DEFAULT FALSE,
+        must_change_pin BOOLEAN NOT NULL DEFAULT TRUE,
+        email_otp_hash TEXT,
+        email_otp_expires_at TIMESTAMPTZ,
+        email_otp_last_sent_at TIMESTAMPTZ,
         role admin_role_enum NOT NULL DEFAULT 'ADMIN',
         avatar_url TEXT,
-        refresh_token_hash TEXT,
         failed_login_count INT NOT NULL DEFAULT 0,
         locked_until TIMESTAMPTZ,
         is_active BOOLEAN NOT NULL DEFAULT TRUE,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+
+    await queryRunner.query(`
+      CREATE TABLE admin_sessions (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        admin_user_id UUID NOT NULL,
+        refresh_token_hash TEXT NOT NULL,
+        user_agent TEXT,
+        ip_address INET,
+        device_name VARCHAR(255),
+        expires_at TIMESTAMPTZ NOT NULL,
+        revoked_at TIMESTAMPTZ,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        CONSTRAINT fk_admin_sessions_admin_user
+          FOREIGN KEY (admin_user_id)
+          REFERENCES admin_users(id)
+          ON DELETE CASCADE
       )
     `);
 
@@ -272,6 +297,21 @@ export class CreateBhaktiGurukulSchema1710000000000
     `);
 
     await queryRunner.query(`
+      CREATE INDEX idx_admin_sessions_admin_user_id
+      ON admin_sessions(admin_user_id)
+    `);
+
+    await queryRunner.query(`
+      CREATE INDEX idx_admin_sessions_expires_at
+      ON admin_sessions(expires_at)
+    `);
+
+    await queryRunner.query(`
+      CREATE INDEX idx_admin_sessions_revoked_at
+      ON admin_sessions(revoked_at)
+    `);
+
+    await queryRunner.query(`
       CREATE INDEX idx_blog_posts_status_deleted_at
       ON blog_posts(status, deleted_at)
     `);
@@ -424,6 +464,13 @@ export class CreateBhaktiGurukulSchema1710000000000
     `);
 
     await queryRunner.query(`
+      CREATE TRIGGER trg_admin_sessions_updated_at
+      BEFORE UPDATE ON admin_sessions
+      FOR EACH ROW
+      EXECUTE FUNCTION set_updated_at()
+    `);
+
+    await queryRunner.query(`
       CREATE TRIGGER trg_blog_posts_updated_at
       BEFORE UPDATE ON blog_posts
       FOR EACH ROW
@@ -467,6 +514,7 @@ export class CreateBhaktiGurukulSchema1710000000000
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`DROP TRIGGER IF EXISTS trg_admin_sessions_updated_at ON admin_sessions`);
     await queryRunner.query(`DROP TRIGGER IF EXISTS trg_site_settings_updated_at ON site_settings`);
     await queryRunner.query(`DROP TRIGGER IF EXISTS trg_enrolment_requests_updated_at ON enrolment_requests`);
     await queryRunner.query(`DROP TRIGGER IF EXISTS trg_teachings_updated_at ON teachings`);
@@ -477,6 +525,7 @@ export class CreateBhaktiGurukulSchema1710000000000
 
     await queryRunner.query(`DROP FUNCTION IF EXISTS set_updated_at`);
 
+    await queryRunner.query(`DROP TABLE IF EXISTS admin_sessions`);
     await queryRunner.query(`DROP TABLE IF EXISTS admin_activity_logs`);
     await queryRunner.query(`DROP TABLE IF EXISTS site_settings`);
     await queryRunner.query(`DROP TABLE IF EXISTS contact_submissions`);

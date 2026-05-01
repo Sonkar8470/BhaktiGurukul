@@ -15,11 +15,33 @@ export class AdminUser {
   @Column({ type: 'varchar', length: 255, unique: true })
   email!: string;
 
+  // Deprecated: replaced by pin_hash
   @Column({ type: 'varchar', length: 255 })
   password_hash!: string;
 
   @Column({ type: 'varchar', length: 100 })
   name!: string;
+
+  @Column({ type: 'varchar', length: 20, unique: true, nullable: true })
+  mobile!: string | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  pin_hash!: string | null;
+
+  @Column({ type: 'boolean', default: false })
+  email_verified!: boolean;
+
+  @Column({ type: 'boolean', default: true })
+  must_change_pin!: boolean;
+
+  @Column({ type: 'text', nullable: true })
+  email_otp_hash!: string | null;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  email_otp_expires_at!: Date | null;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  email_otp_last_sent_at!: Date | null;
 
   @Column({
     type: 'enum',
@@ -31,9 +53,6 @@ export class AdminUser {
 
   @Column({ type: 'text', nullable: true })
   avatar_url!: string | null;
-
-  @Column({ type: 'text', nullable: true })
-  refresh_token_hash!: string | null;
 
   @Column({ type: 'int', default: 0 })
   failed_login_count!: number;

@@ -33,7 +33,7 @@ import { CommonModule } from './common/common.module';
         database: configService.get<string>('DATABASE_NAME'),
         autoLoadEntities: true,
         synchronize: false,
-        logging: true,
+        logging: false,
       }),
     }),
     AuthModule,
