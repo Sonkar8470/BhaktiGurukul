@@ -136,6 +136,18 @@
     max-width: 100vw;
   }
 
+  /* Hide scrollbar on mobile while keeping scroll functionality */
+  @media (max-width: 1023px) {
+    html, body {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
   }
