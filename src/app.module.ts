@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
@@ -15,7 +17,38 @@ import { SettingsModule } from './settings/settings.module';
 import { CommonModule } from './common/common.module';
 
 @Module({
-  imports: [AuthModule, AdminUsersModule, BlogsModule, CoursesModule, EnrolmentsModule, EventsModule, TeachingsModule, MediaModule, ContactModule, DashboardModule, SettingsModule, CommonModule],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        type: 'postgres',
+        host: configService.get<string>('DATABASE_HOST'),
+        port: configService.get<number>('DATABASE_PORT'),
+        username: configService.get<string>('DATABASE_USER'),
+        password: configService.get<string>('DATABASE_PASSWORD'),
+        database: configService.get<string>('DATABASE_NAME'),
+        autoLoadEntities: true,
+        synchronize: false,
+        logging: true,
+      }),
+    }),
+    AuthModule,
+    AdminUsersModule,
+    BlogsModule,
+    CoursesModule,
+    EnrolmentsModule,
+    EventsModule,
+    TeachingsModule,
+    MediaModule,
+    ContactModule,
+    DashboardModule,
+    SettingsModule,
+    CommonModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
