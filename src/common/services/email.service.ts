@@ -1,12 +1,12 @@
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import * as nodemailer from 'nodemailer';
+import { Resend } from 'resend';
 import { generateOtpEmailTemplate } from '../email/templates/otp-email.template';
 
 @Injectable()
 export class EmailService {
   private readonly logger = new Logger(EmailService.name);
-  private transporter: nodemailer.Transporter | null = null;
+  private resend: Resend | null = null;
 
   constructor(private readonly configService: ConfigService) {}
 
@@ -32,17 +32,25 @@ export class EmailService {
     html: string;
     from?: string;
   }) {
-    const smtpUser = this.configService.getOrThrow<string>('SMTP_USER');
-    const fromEmail = params.from ?? smtpUser;
+    const defaultFrom = this.configService.get<string>('EMAIL_FROM');
+    const fromEmail = params.from ?? defaultFrom ?? 'onboarding@resend.dev';
 
     try {
-      await this.getTransporter().sendMail({
+      const { error } = await this.getResendClient().emails.send({
         from: fromEmail,
-        to: params.to,
+        to: [params.to],
         subject: params.subject,
         text: params.text,
         html: params.html,
       });
+
+      if (error) {
+        this.logger.error(
+          `Resend failed for ${params.to} with subject "${params.subject}"`,
+          JSON.stringify(error),
+        );
+        throw new InternalServerErrorException('Failed to send email');
+      }
     } catch (error) {
       this.logger.error(
         `Failed to send email to ${params.to} with subject "${params.subject}"`,
@@ -52,24 +60,12 @@ export class EmailService {
     }
   }
 
-  private getTransporter() {
-    if (!this.transporter) {
-      const smtpHost = this.configService.getOrThrow<string>('SMTP_HOST');
-      const smtpPort = Number(this.configService.getOrThrow<string>('SMTP_PORT'));
-      const smtpUser = this.configService.getOrThrow<string>('SMTP_USER');
-      const smtpPass = this.configService.getOrThrow<string>('SMTP_PASS');
-
-      this.transporter = nodemailer.createTransport({
-        host: smtpHost,
-        port: smtpPort,
-        secure: smtpPort === 465,
-        auth: {
-          user: smtpUser,
-          pass: smtpPass,
-        },
-      });
+  private getResendClient() {
+    if (!this.resend) {
+      const apiKey = this.configService.getOrThrow<string>('RESEND_API_KEY');
+      this.resend = new Resend(apiKey);
     }
 
-    return this.transporter;
+    return this.resend;
   }
 }

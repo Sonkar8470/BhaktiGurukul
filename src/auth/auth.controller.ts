@@ -28,15 +28,11 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  private get secureCookie() {
-    return process.env.NODE_ENV === 'production';
-  }
-
   private get accessTokenCookieOptions() {
     return {
       httpOnly: true,
-      secure: this.secureCookie,
-      sameSite: 'lax' as const,
+      secure: true,
+      sameSite: 'none' as const,
       maxAge: 15 * 60 * 1000,
       path: '/',
     };
@@ -45,16 +41,22 @@ export class AuthController {
   private get refreshTokenCookieOptions() {
     return {
       httpOnly: true,
-      secure: this.secureCookie,
-      sameSite: 'lax' as const,
+      secure: true,
+      sameSite: 'none' as const,
       maxAge: 7 * 24 * 60 * 60 * 1000,
       path: '/',
     };
   }
 
   private clearAuthCookies(response: Response) {
-    response.clearCookie('access_token', this.accessTokenCookieOptions);
-    response.clearCookie('refresh_token', this.refreshTokenCookieOptions);
+    const clearCookieOptions = {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'none' as const,
+      path: '/',
+    };
+    response.clearCookie('access_token', clearCookieOptions);
+    response.clearCookie('refresh_token', clearCookieOptions);
   }
 
   @Post('login')
