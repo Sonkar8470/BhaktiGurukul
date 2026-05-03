@@ -1,16 +1,9 @@
 const getBackendOrigin = (): string => {
   if (import.meta.env.DEV) {
-    return "http://localhost:3001";
+    return "http://localhost:3000";
   }
 
-  const hostname = window.location.hostname;
-  const isLocalhost = hostname === "localhost" || hostname === "127.0.0.1";
-
-  if (isLocalhost) {
-    return "http://localhost:3001";
-  }
-
-  return window.location.origin;
+  return "https://bhaktigurukul-api.onrender.com";
 };
 
 export const API_CONFIG = {
