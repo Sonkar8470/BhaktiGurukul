@@ -151,6 +151,7 @@ export const authService = {
     apiRequest<AuthUser>({
       method: "GET",
       url: "/me",
+      skipAuthRefresh: true,
     }),
 
   changePin: (payload: ChangePinPayload) => {

@@ -1,8 +1,11 @@
 import type { AxiosRequestConfig } from "axios";
 import { apiClient } from "./client";
 import { normalizeApiError } from "./errors";
+import type { RequestConfigWithAuthControl } from "./client";
 
-export const apiRequest = async <T>(config: AxiosRequestConfig): Promise<T> => {
+type ApiRequestConfig = AxiosRequestConfig & RequestConfigWithAuthControl;
+
+export const apiRequest = async <T>(config: ApiRequestConfig): Promise<T> => {
   try {
     const response = await apiClient.request<T>(config);
     return response.data;
