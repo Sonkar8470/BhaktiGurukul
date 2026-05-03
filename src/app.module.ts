@@ -34,6 +34,7 @@ import { CommonModule } from './common/common.module';
         autoLoadEntities: true,
         synchronize: false,
         logging: false,
+        ssl: configService.get<boolean>('DB_SSL'),
       }),
     }),
     AuthModule,
