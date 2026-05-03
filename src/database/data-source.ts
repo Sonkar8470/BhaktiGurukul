@@ -12,6 +12,16 @@ function requireEnv(name: string): string {
   return value;
 }
 
+function getBooleanEnv(name: string, defaultValue = false): boolean {
+  const value = process.env[name];
+  if (value === undefined) {
+    return defaultValue;
+  }
+  return value.toLowerCase() === 'true';
+}
+
+const dbSsl = getBooleanEnv('DB_SSL', false);
+
 export const dataSourceOptions: DataSourceOptions = {
   type: 'postgres',
   host: requireEnv('DATABASE_HOST'),
@@ -19,6 +29,7 @@ export const dataSourceOptions: DataSourceOptions = {
   username: requireEnv('DATABASE_USER'),
   password: requireEnv('DATABASE_PASSWORD'),
   database: requireEnv('DATABASE_NAME'),
+  ssl: dbSsl ? { rejectUnauthorized: false } : false,
   entities: [join(__dirname, '/../**/*.entity{.ts,.js}')],
   migrations: [join(__dirname, '/migrations/*{.ts,.js}')],
   synchronize: false,
