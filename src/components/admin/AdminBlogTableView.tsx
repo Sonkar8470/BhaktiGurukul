@@ -28,19 +28,20 @@ const AdminBlogTableView = ({
   return (
     <div className="bg-card rounded-xl border border-border shadow-soft overflow-hidden">
       {/* Table header */}
-      <div className="grid grid-cols-[40px_56px_1fr_130px_110px_120px_60px] items-center gap-2 px-4 py-3 border-b border-border text-xs font-medium text-muted-foreground uppercase tracking-wider font-body bg-muted/30">
+      <div className="grid grid-cols-[32px_1fr_40px] md:grid-cols-[40px_56px_1fr_130px_110px_120px_60px] items-center gap-2 px-3 md:px-4 py-3 border-b border-border text-xs font-medium text-muted-foreground uppercase tracking-wider font-body bg-muted/30">
         <div className="flex justify-center">
           <Checkbox
             checked={allSelected}
             onCheckedChange={onToggleAll}
           />
         </div>
-        <span />
+        <span className="hidden md:block" />
         <span>Title</span>
-        <span>Category</span>
-        <span>Status</span>
-        <span>Date</span>
-        <span>Actions</span>
+        <span className="md:hidden text-right">Actions</span>
+        <span className="hidden md:block">Category</span>
+        <span className="hidden md:block">Status</span>
+        <span className="hidden md:block">Date</span>
+        <span className="hidden md:block">Actions</span>
       </div>
 
       {/* Rows */}
@@ -49,7 +50,7 @@ const AdminBlogTableView = ({
           <Link
             to={`/blog/${blog.slug}`}
             key={blog.id}
-            className="grid grid-cols-[40px_56px_1fr_130px_110px_120px_60px] items-center gap-2 px-4 py-3 hover:bg-muted/40 transition-colors cursor-pointer"
+            className="grid grid-cols-[32px_1fr_40px] md:grid-cols-[40px_56px_1fr_130px_110px_120px_60px] items-center gap-2 px-3 md:px-4 py-3 hover:bg-muted/40 transition-colors cursor-pointer"
             onClick={(e) => {
               // prevent navigation if clicking checkbox
               if ((e.target as HTMLElement).closest('[role="checkbox"]')) {
@@ -71,25 +72,36 @@ const AdminBlogTableView = ({
             <img
               src={blog.image}
               alt={blog.title}
-              className="w-12 h-12 rounded-lg object-cover"
+              className="hidden md:block w-12 h-12 rounded-lg object-cover"
             />
 
             <div className="min-w-0">
-              <p className="text-sm font-medium text-foreground truncate">
+              <p className="text-sm font-medium text-foreground break-words leading-5">
                 {blog.title}
               </p>
-              <p className="text-xs text-muted-foreground">{blog.date}</p>
+              <div className="mt-1 flex items-center gap-2 md:hidden">
+                <Badge
+                  className={`text-[10px] px-2 py-0.5 w-fit ${
+                    blog.status === "Published"
+                      ? "bg-accent text-accent-foreground"
+                      : "bg-[hsl(40,60%,88%)] text-[hsl(40,60%,35%)]"
+                  }`}
+                >
+                  {blog.status}
+                </Badge>
+                <span className="text-[11px] text-muted-foreground whitespace-nowrap">{blog.date}</span>
+              </div>
             </div>
 
             <Badge
               variant="secondary"
-              className="text-[11px] px-2.5 py-0.5 w-fit capitalize bg-secondary text-secondary-foreground"
+              className="hidden md:inline-flex text-[11px] px-2.5 py-0.5 w-fit capitalize bg-secondary text-secondary-foreground"
             >
               {blog.category}
             </Badge>
 
             <Badge
-              className={`text-[11px] px-2.5 py-0.5 w-fit ${
+              className={`hidden md:inline-flex text-[11px] px-2.5 py-0.5 w-fit ${
                 blog.status === "Published"
                   ? "bg-accent text-accent-foreground"
                   : "bg-[hsl(40,60%,88%)] text-[hsl(40,60%,35%)]"
@@ -98,11 +110,11 @@ const AdminBlogTableView = ({
               {blog.status}
             </Badge>
 
-            <span className="text-xs text-muted-foreground whitespace-nowrap">
+            <span className="hidden md:block text-xs text-muted-foreground whitespace-nowrap">
               {blog.date}
             </span>
 
-            <div className="flex justify-center">
+            <div className="flex justify-end md:justify-center">
               <button
                 className="p-1.5 rounded hover:bg-secondary transition-colors"
                 onClick={(e) => e.stopPropagation()}

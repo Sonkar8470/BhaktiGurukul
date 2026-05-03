@@ -11,15 +11,15 @@ const blogs = [
 const AdminBlogsTable = () => {
   return (
     <div className="bg-card rounded-xl border border-border shadow-soft">
-      <div className="flex items-center justify-between px-5 py-4 border-b border-border">
+      <div className="flex items-center justify-between gap-3 px-4 md:px-5 py-4 border-b border-border">
         <h2 className="text-lg font-heading font-semibold text-foreground">Recent Blogs</h2>
-        <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-body">
+        <Button size="sm" className="shrink-0 bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-body">
           + New Blog Post
         </Button>
       </div>
 
       {/* Table Header */}
-      <div className="grid grid-cols-[1fr_auto_auto_auto] gap-3 px-5 py-2.5 border-b border-border text-xs font-medium text-muted-foreground uppercase tracking-wider font-body">
+      <div className="hidden md:grid grid-cols-[1fr_auto_auto_auto] gap-3 px-5 py-2.5 border-b border-border text-xs font-medium text-muted-foreground uppercase tracking-wider font-body">
         <span>Title</span>
         <span>Status</span>
         <span>Date</span>
@@ -29,10 +29,24 @@ const AdminBlogsTable = () => {
       {/* Rows */}
       <div className="divide-y divide-border">
         {blogs.map((blog, i) => (
-          <div key={i} className="grid grid-cols-[1fr_auto_auto_auto] gap-3 items-center px-5 py-3.5">
-            <span className="text-sm font-medium text-foreground">{blog.title}</span>
+          <div key={i} className="grid grid-cols-[1fr_auto] md:grid-cols-[1fr_auto_auto_auto] gap-3 items-start md:items-center px-4 md:px-5 py-3.5">
+            <div className="min-w-0">
+              <span className="text-sm font-medium text-foreground break-words leading-6">{blog.title}</span>
+              <div className="mt-1 flex items-center gap-2 md:hidden">
+                <Badge
+                  className={`text-[10px] px-2 py-0.5 ${
+                    blog.status === "Published"
+                      ? "bg-accent text-accent-foreground"
+                      : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {blog.status}
+                </Badge>
+                <span className="text-xs text-muted-foreground whitespace-nowrap">{blog.date}</span>
+              </div>
+            </div>
             <Badge
-              className={`text-[10px] px-2 py-0.5 ${
+              className={`hidden md:inline-flex text-[10px] px-2 py-0.5 ${
                 blog.status === "Published"
                   ? "bg-accent text-accent-foreground"
                   : "bg-muted text-muted-foreground"
@@ -40,8 +54,8 @@ const AdminBlogsTable = () => {
             >
               {blog.status}
             </Badge>
-            <span className="text-xs text-muted-foreground whitespace-nowrap">{blog.date}</span>
-            <div className="flex items-center gap-1">
+            <span className="hidden md:block text-xs text-muted-foreground whitespace-nowrap">{blog.date}</span>
+            <div className="flex items-center justify-end gap-1">
               <button className="p-1.5 rounded hover:bg-secondary transition-colors">
                 <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
               </button>

@@ -5,6 +5,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import AdminRouteGuard from "@/components/auth/AdminRouteGuard";
 import Index from "./pages/Index.tsx";
 
 const About = lazy(() => import("./pages/About.tsx"));
@@ -13,14 +14,24 @@ const BlogPost = lazy(() => import("./pages/BlogPost.tsx"));
 const Courses = lazy(() => import("./pages/Courses.tsx"));
 const Teachings = lazy(() => import("./pages/Teachings.tsx"));
 const Contact = lazy(() => import("./pages/Contact.tsx"));
+const Events = lazy(() => import("./pages/Events.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const Admin = lazy(() => import("./pages/Admin.tsx"));
 const AdminBlogs = lazy(() => import("./pages/AdminBlogs.tsx"));
 const AdminBlogEditor = lazy(() => import("./pages/AdminBlogEditor.tsx"));
 const AdminCourses = lazy(() => import("./pages/AdminCourses.tsx"));
 const AdminMedia = lazy(() => import("./pages/AdminMedia.tsx"));
+const AdminEvents = lazy(() => import("./pages/AdminEvents.tsx"));
+const AdminSettings = lazy(() => import("./pages/AdminSettings.tsx"));
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 const RouteLoader = () => (
   <div className="min-h-[40vh] flex items-center justify-center bg-background text-muted-foreground font-body text-sm">
@@ -43,12 +54,64 @@ const App = () => (
               <Route path="/blog/:slug" element={<BlogPost />} />
               <Route path="/courses" element={<Courses />} />
               <Route path="/teachings" element={<Teachings />} />
+              <Route path="/events" element={<Events />} />
               <Route path="/contact" element={<Contact />} />
-              <Route path="/admin" element={<Admin />} />
-              <Route path="/admin/blogs" element={<AdminBlogs />} />
-              <Route path="/admin/blogs/new" element={<AdminBlogEditor />} />
-              <Route path="/admin/courses" element={<AdminCourses />} />
-              <Route path="/admin/media" element={<AdminMedia />} />
+              <Route
+                path="/admin"
+                element={(
+                  <AdminRouteGuard>
+                    <Admin />
+                  </AdminRouteGuard>
+                )}
+              />
+              <Route
+                path="/admin/blogs"
+                element={(
+                  <AdminRouteGuard>
+                    <AdminBlogs />
+                  </AdminRouteGuard>
+                )}
+              />
+              <Route
+                path="/admin/blogs/new"
+                element={(
+                  <AdminRouteGuard>
+                    <AdminBlogEditor />
+                  </AdminRouteGuard>
+                )}
+              />
+              <Route
+                path="/admin/courses"
+                element={(
+                  <AdminRouteGuard>
+                    <AdminCourses />
+                  </AdminRouteGuard>
+                )}
+              />
+              <Route
+                path="/admin/media"
+                element={(
+                  <AdminRouteGuard>
+                    <AdminMedia />
+                  </AdminRouteGuard>
+                )}
+              />
+              <Route
+                path="/admin/events"
+                element={(
+                  <AdminRouteGuard>
+                    <AdminEvents />
+                  </AdminRouteGuard>
+                )}
+              />
+              <Route
+                path="/admin/settings"
+                element={(
+                  <AdminRouteGuard>
+                    <AdminSettings />
+                  </AdminRouteGuard>
+                )}
+              />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

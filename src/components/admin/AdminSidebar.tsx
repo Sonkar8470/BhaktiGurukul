@@ -1,7 +1,21 @@
+import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { LayoutDashboard, FileText, GraduationCap, Calendar, Image, Settings, LogOut, PanelLeftClose, PanelLeft } from "lucide-react";
 import adminAvatar from "@/assets/admin-avatar.jpg";
 import { useSidebarState } from "./AdminSidebarContext";
+import { authService } from "@/api";
+import { toast } from "@/components/ui/sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/admin" },
@@ -14,31 +28,58 @@ const navItems = [
 
 const AdminSidebar = () => {
   const location = useLocation();
-  const { collapsed, toggle } = useSidebarState();
+  const { collapsed, toggle, isMobile, mobileOpen, setMobileOpen } = useSidebarState();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await authService.logout();
+      toast.success("Logged out successfully.");
+      setTimeout(() => {
+        window.location.href = "/admin";
+      }, 300);
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   return (
     <aside
       className={`fixed left-0 top-0 h-screen bg-card border-r border-border flex flex-col z-40 transition-all duration-300 ${
-        collapsed ? "w-16" : "w-56"
+        isMobile
+          ? `w-72 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`
+          : collapsed
+            ? "w-16"
+            : "w-56"
       }`}
     >
       {/* Logo + Toggle */}
-      <div className="p-4 border-b border-border flex items-center justify-between">
+      <div className="px-3 py-3 border-b border-border flex items-center justify-between gap-2">
         {!collapsed && (
-          <Link to="/admin" className="flex items-center gap-2">
-            <span className="text-2xl">🕉</span>
-            <span className="font-heading text-xl font-bold text-foreground">Bhaktigurukul.com</span>
-            <span className="text-sm text-muted-foreground font-body">Admin</span>
+          <Link to="/admin" className="flex items-center gap-2 min-w-0">
+            <span className="font-heading text-[1.8rem] leading-none font-bold text-foreground truncate">
+              Bhaktigurukul
+            </span>
+            <span className="text-sm text-muted-foreground font-body shrink-0 hidden sm:inline">
+              Admin
+            </span>
           </Link>
         )}
         <button
-          onClick={toggle}
+          onClick={isMobile ? () => setMobileOpen(false) : toggle}
           className={`p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors ${
             collapsed ? "mx-auto" : ""
           }`}
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={isMobile ? "Close sidebar" : collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
-          {collapsed ? <PanelLeft className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+          {isMobile ? (
+            <PanelLeftClose className="w-4 h-4" />
+          ) : collapsed ? (
+            <PanelLeft className="w-4 h-4" />
+          ) : (
+            <PanelLeftClose className="w-4 h-4" />
+          )}
         </button>
       </div>
 
@@ -56,6 +97,9 @@ const AdminSidebar = () => {
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:bg-secondary hover:text-foreground"
               } ${collapsed ? "justify-center px-0" : ""}`}
+              onClick={() => {
+                if (isMobile) setMobileOpen(false);
+              }}
             >
               <item.icon className="w-4 h-4 shrink-0" />
               {!collapsed && item.label}
@@ -75,16 +119,35 @@ const AdminSidebar = () => {
             </div>
           )}
         </div>
-        <Link
-          to="/"
-          title={collapsed ? "Logout" : undefined}
-          className={`flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors ${
-            collapsed ? "justify-center" : ""
-          }`}
-        >
-          <LogOut className="w-4 h-4 shrink-0" />
-          {!collapsed && "Logout"}
-        </Link>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <button
+              type="button"
+              disabled={isLoggingOut}
+              title={collapsed ? "Logout" : undefined}
+              className={`flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors ${
+                collapsed ? "justify-center" : ""
+              }`}
+            >
+              <LogOut className="w-4 h-4 shrink-0" />
+              {!collapsed && (isLoggingOut ? "Logging out..." : "Logout")}
+            </button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Confirm Logout</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to logout from the admin panel?
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={isLoggingOut}>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={handleLogout} disabled={isLoggingOut}>
+                {isLoggingOut ? "Logging out..." : "Logout"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </aside>
   );
