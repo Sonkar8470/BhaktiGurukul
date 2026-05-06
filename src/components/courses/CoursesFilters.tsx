@@ -1,26 +1,33 @@
 import { ChevronDown } from "lucide-react";
 
-const categories = [
-  { value: "all", label: "All" },
-  { value: "meditation", label: "Meditation" },
-  { value: "yoga", label: "Yoga" },
-  { value: "spirituality", label: "Spirituality" },
-  { value: "lifestyle", label: "Lifestyle" },
-  { value: "bhagavad-gita", label: "Bhagavad Gita" },
-];
+const defaultCategories = ["meditation", "yoga", "spirituality", "lifestyle"];
 
 interface CoursesFiltersProps {
   active: string;
   onChange: (value: string) => void;
+  /** Merged with defaults for filter chips (lowercase values). */
+  extraCategories?: string[];
 }
 
-const CoursesFilters = ({ active, onChange }: CoursesFiltersProps) => {
+const CoursesFilters = ({ active, onChange, extraCategories = [] }: CoursesFiltersProps) => {
+  const merged = new Set([...defaultCategories, ...extraCategories]);
+  const categories = [
+    { value: "all", label: "All" },
+    ...Array.from(merged)
+      .sort()
+      .map((v) => ({
+        value: v,
+        label: v.split(/[-_]/).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" "),
+      })),
+  ];
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 py-8 border-b border-border/50">
       <div className="flex flex-wrap gap-2">
         {categories.map((cat) => (
           <button
             key={cat.value}
+            type="button"
             onClick={() => onChange(cat.value)}
             className={`font-body text-sm px-4 py-2 rounded-lg border transition-all duration-150 active:scale-[0.96] ${
               active === cat.value

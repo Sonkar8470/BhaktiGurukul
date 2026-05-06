@@ -1,19 +1,146 @@
-import { Wrench } from "lucide-react";
+import { useState, useMemo } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Search, Plus, Trash2, ExternalLink, Filter, Calendar } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { eventsAdminApi } from "@/api/index";
+import { toast } from "@/hooks/use-toast";
 
 const AdminEvents = () => {
+  const qc = useQueryClient();
+  const { data, isPending } = useQuery({
+    queryKey: ["admin", "events"],
+    queryFn: () => eventsAdminApi.list({ page: 1, limit: 120 }),
+  });
+
+  const rows = data?.items ?? [];
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const filtered = useMemo(() => {
+    let list = [...rows];
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      list = list.filter(
+        (e) =>
+          e.title.toLowerCase().includes(q) ||
+          e.description.toLowerCase().includes(q),
+      );
+    }
+    if (statusFilter !== "all") {
+      list = list.filter((e) => e.status === statusFilter);
+    }
+    return list;
+  }, [rows, search, statusFilter]);
+
+  const openPublic = () => {
+    window.open(`${window.location.origin}/events`, "_blank", "noopener,noreferrer");
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("Delete this event (soft-delete)?")) return;
+    try {
+      await eventsAdminApi.remove(id);
+      await qc.invalidateQueries({ queryKey: ["admin", "events"] });
+      toast({ title: "Event removed" });
+    } catch {
+      toast({ title: "Delete failed", variant: "destructive" });
+    }
+  };
+
   return (
     <AdminLayout>
-      <main className="p-6">
-        <div className="bg-card rounded-xl border border-border p-8 md:p-12 text-center max-w-2xl mx-auto">
-          <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
-            <Wrench className="w-7 h-7 text-primary" />
+      <main className="p-6 space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-heading font-bold text-foreground">Events</h1>
+            <p className="text-sm text-muted-foreground font-body mt-1">
+              Published events appear on `/events`.
+            </p>
           </div>
-          <h1 className="text-2xl font-heading font-bold text-foreground mb-2">Events Module</h1>
-          <p className="text-base font-body text-muted-foreground">
-            This section is currently under maintenance.
-          </p>
+          <Button className="gap-2 opacity-70" variant="outline">
+            <Plus className="w-4 h-4" /> New Event
+          </Button>
         </div>
+
+        <div className="flex flex-wrap gap-3">
+          <div className="relative flex-1 min-w-[200px] max-w-md">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search title or description..."
+              className="w-full pl-9 pr-3 py-2 rounded-lg border border-border bg-background text-sm"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <Filter className="w-4 h-4 text-muted-foreground" />
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="text-sm border border-border rounded-lg px-3 py-2 bg-background"
+            >
+              <option value="all">All status</option>
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          <Button variant="secondary" type="button" onClick={openPublic} className="gap-2 ml-auto">
+            <ExternalLink className="w-4 h-4" />
+            Public calendar
+          </Button>
+        </div>
+
+        {isPending ? (
+          <p className="text-muted-foreground text-sm">Loading…</p>
+        ) : (
+          <div className="bg-card border border-border rounded-xl overflow-hidden">
+            <table className="w-full text-sm">
+              <thead className="border-b border-border bg-muted/30 text-left text-xs uppercase text-muted-foreground">
+                <tr>
+                  <th className="p-3 font-medium">Title</th>
+                  <th className="p-3 font-medium">Type</th>
+                  <th className="p-3 font-medium">When</th>
+                  <th className="p-3 font-medium">Status</th>
+                  <th className="p-3 font-medium w-[100px]" />
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border font-body">
+                {filtered.map((e) => (
+                  <tr key={e.id} className="hover:bg-muted/20">
+                    <td className="p-3 font-medium text-foreground">{e.title}</td>
+                    <td className="p-3 capitalize text-muted-foreground">{e.event_type}</td>
+                    <td className="p-3 text-muted-foreground">
+                      <span className="inline-flex items-center gap-1">
+                        <Calendar className="w-3.5 h-3.5" />
+                        {new Date(e.start_date).toLocaleString()}
+                      </span>
+                    </td>
+                    <td className="p-3">
+                      <Badge variant="outline" className="text-[10px] capitalize">{e.status}</Badge>
+                    </td>
+                    <td className="p-3">
+                      <button
+                        type="button"
+                        aria-label="delete"
+                        className="p-1.5 rounded hover:bg-destructive/10"
+                        onClick={() => handleDelete(e.id)}
+                      >
+                        <Trash2 className="w-4 h-4 text-destructive" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {!filtered.length ? (
+              <p className="p-8 text-center text-muted-foreground text-sm">No events match your filters.</p>
+            ) : null}
+          </div>
+        )}
       </main>
     </AdminLayout>
   );

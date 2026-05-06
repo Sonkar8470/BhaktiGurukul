@@ -1,9 +1,12 @@
-import { useState, useMemo } from "react";
+import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import AdminLayout from "@/components/admin/AdminLayout";
 import AdminBlogFilters from "@/components/admin/AdminBlogFilters";
 import AdminBlogTableView from "@/components/admin/AdminBlogTableView";
 import AdminBlogEmpty from "@/components/admin/AdminBlogEmpty";
-import { allPosts } from "@/lib/blogData";
+import { blogsAdminApi } from "@/api/index";
+import { resolveAssetUrl } from "@/lib/resolveAssetUrl";
+import blogFallback from "@/assets/blog-meditation-sunset.jpg";
 
 export interface AdminBlog {
   id: string;
@@ -11,27 +14,38 @@ export interface AdminBlog {
   image: string;
   title: string;
   category: string;
-  status: "Published" | "Draft";
+  status: "Published" | "Draft" | "Archived";
   date: string;
 }
 
-const mapPostsToAdminBlogs = (): AdminBlog[] => {
-  const statuses: ("Published" | "Draft")[] = [
-    "Published", "Draft", "Published", "Published", "Draft", "Published",
-  ];
-  return allPosts.map((p, i) => ({
-    id: String(i + 1),
-    slug: p.slug,
-    image: p.image,
-    title: p.title,
-    category: p.category,
-    status: statuses[i] ?? "Draft",
-    date: p.date,
-  }));
-};
-
 const AdminBlogs = () => {
-  const [blogs] = useState<AdminBlog[]>(mapPostsToAdminBlogs);
+  const { data, isPending, refetch } = useQuery({
+    queryKey: ["admin", "blogs"],
+    queryFn: () => blogsAdminApi.list({ page: 1, limit: 200 }),
+  });
+
+  const blogs: AdminBlog[] = useMemo(() => {
+    const items = data?.items ?? [];
+    return items.map((post) => ({
+      id: post.id,
+      slug: post.slug,
+      title: post.title,
+      category: post.category,
+      image: resolveAssetUrl(post.cover_image_url) ?? blogFallback,
+      status:
+        post.status === "published"
+          ? "Published"
+          : post.status === "archived"
+            ? "Archived"
+            : "Draft",
+      date: new Date(post.updated_at).toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      }),
+    }));
+  }, [data]);
+
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -40,7 +54,7 @@ const AdminBlogs = () => {
 
   const categories = useMemo(
     () => Array.from(new Set(blogs.map((b) => b.category))),
-    [blogs]
+    [blogs],
   );
 
   const filtered = useMemo(() => {
@@ -61,12 +75,12 @@ const AdminBlogs = () => {
 
   const toggleSelect = (id: string) =>
     setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
     );
 
   const toggleAll = () =>
     setSelectedIds((prev) =>
-      prev.length === filtered.length ? [] : filtered.map((b) => b.id)
+      prev.length === filtered.length ? [] : filtered.map((b) => b.id),
     );
 
   return (
@@ -76,6 +90,13 @@ const AdminBlogs = () => {
           <h1 className="text-2xl font-heading font-bold text-foreground">
             Blog Management
           </h1>
+          <button
+            type="button"
+            className="text-xs text-muted-foreground font-body underline"
+            onClick={() => refetch()}
+          >
+            Refresh
+          </button>
         </div>
         <AdminBlogFilters
           search={search}
@@ -89,7 +110,11 @@ const AdminBlogs = () => {
           categories={categories}
           selectedCount={selectedIds.length}
         />
-        {filtered.length > 0 ? (
+        {isPending ? (
+          <p className="text-sm text-muted-foreground py-16 text-center font-body">
+            Loading…
+          </p>
+        ) : filtered.length > 0 ? (
           <AdminBlogTableView
             blogs={filtered}
             selectedIds={selectedIds}

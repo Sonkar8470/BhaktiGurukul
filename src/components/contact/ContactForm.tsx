@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
+import { contactPublicApi } from "@/api/index";
 
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(100, "Name is too long"),
@@ -50,11 +51,26 @@ const ContactForm = () => {
       return;
     }
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setForm({});
-      toast({ title: "Message sent!", description: "We'll get back to you soon. 🙏" });
-    }, 1200);
+    contactPublicApi
+      .submit({
+        name: result.data.name,
+        email: result.data.email,
+        phone: result.data.phone ?? null,
+        subject: result.data.subject,
+        message: result.data.message,
+      })
+      .then(() => {
+        setForm({});
+        toast({ title: "Message sent!", description: "We'll get back to you soon. 🙏" });
+      })
+      .catch(() => {
+        toast({
+          title: "Could not send",
+          description: "Check your connection or try again shortly.",
+          variant: "destructive",
+        });
+      })
+      .finally(() => setIsSubmitting(false));
   };
 
   return (

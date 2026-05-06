@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle";
 
@@ -14,8 +13,21 @@ const navLinks = [
   { label: "Contact", href: "/contact" },
 ];
 
+const routePreloaders: Record<string, () => Promise<unknown>> = {
+  "/about": () => import("@/pages/About"),
+  "/teachings": () => import("@/pages/Teachings"),
+  "/courses": () => import("@/pages/Courses"),
+  "/events": () => import("@/pages/Events"),
+  "/blog": () => import("@/pages/Blog"),
+  "/contact": () => import("@/pages/Contact"),
+};
+
 const SiteHeader = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const prefetchRoute = (href: string) => {
+    routePreloaders[href]?.();
+  };
 
   return (
     <header className="sticky top-0 z-50 bg-background/90 backdrop-blur-md border-b border-border">
@@ -32,6 +44,9 @@ const SiteHeader = () => {
             <Link
               key={link.label}
               to={link.href}
+              onMouseEnter={() => prefetchRoute(link.href)}
+              onFocus={() => prefetchRoute(link.href)}
+              onTouchStart={() => prefetchRoute(link.href)}
               className="font-body text-sm tracking-wide text-foreground/80 hover:text-primary transition-colors relative after:absolute after:bottom-[-2px] after:left-0 after:w-0 after:h-[2px] after:bg-primary after:transition-all hover:after:w-full"
             >
               {link.label}
@@ -53,27 +68,27 @@ const SiteHeader = () => {
       </div>
 
       {/* Mobile menu */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-background border-b border-border"
-          >
-            <nav className="flex flex-col px-6 py-4 gap-3">
-              {navLinks.map((link) => (
-                <Link key={link.label} to={link.href} className="font-body text-sm text-foreground/80 hover:text-primary py-2">
-                  {link.label}
-                </Link>
-              ))}
-              <button className="bg-gradient-gold text-primary-foreground font-body text-sm font-medium px-5 py-2.5 rounded-full mt-2 w-fit">
-                Get Started
-              </button>
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {mobileOpen && (
+        <div className="lg:hidden bg-background border-b border-border animate-in fade-in slide-in-from-top-2 duration-200">
+          <nav className="flex flex-col px-6 py-4 gap-3">
+            {navLinks.map((link) => (
+              <Link
+                key={link.label}
+                to={link.href}
+                onMouseEnter={() => prefetchRoute(link.href)}
+                onFocus={() => prefetchRoute(link.href)}
+                onTouchStart={() => prefetchRoute(link.href)}
+                className="font-body text-sm text-foreground/80 hover:text-primary py-2"
+              >
+                {link.label}
+              </Link>
+            ))}
+            <button className="bg-gradient-gold text-primary-foreground font-body text-sm font-medium px-5 py-2.5 rounded-full mt-2 w-fit">
+              Get Started
+            </button>
+          </nav>
+        </div>
+      )}
     </header>
   );
 };

@@ -48,7 +48,7 @@ const AdminBlogTableView = ({
       <div className="divide-y divide-border">
         {paged.map((blog) => (
           <Link
-            to={`/blog/${blog.slug}`}
+            to={`/admin/blogs/${blog.id}/edit`}
             key={blog.id}
             className="grid grid-cols-[32px_1fr_40px] md:grid-cols-[40px_56px_1fr_130px_110px_120px_60px] items-center gap-2 px-3 md:px-4 py-3 hover:bg-muted/40 transition-colors cursor-pointer"
             onClick={(e) => {
@@ -115,12 +115,15 @@ const AdminBlogTableView = ({
             </span>
 
             <div className="flex justify-end md:justify-center">
-              <button
+              <Link
+                to={`/blog/${blog.slug}`}
+                target="_blank"
+                rel="noreferrer"
                 className="p-1.5 rounded hover:bg-secondary transition-colors"
                 onClick={(e) => e.stopPropagation()}
               >
                 <ExternalLink className="w-4 h-4 text-muted-foreground" />
-              </button>
+              </Link>
             </div>
           </Link>
         ))}

@@ -81,6 +81,14 @@ const App = () => (
                 )}
               />
               <Route
+                path="/admin/blogs/:id/edit"
+                element={(
+                  <AdminRouteGuard>
+                    <AdminBlogEditor />
+                  </AdminRouteGuard>
+                )}
+              />
+              <Route
                 path="/admin/courses"
                 element={(
                   <AdminRouteGuard>

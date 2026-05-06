@@ -1,33 +1,45 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { allPosts } from "@/lib/blogData";
+import type { BlogPostDto } from "@/api/types/models";
+import { resolveAssetUrl } from "@/lib/resolveAssetUrl";
+import blogPlaceholder from "@/assets/blog-meditation-sunset.jpg";
 
 interface BlogGridProps {
-  category: string;
-  search: string;
+  posts: BlogPostDto[];
 }
 
-const BlogGrid = ({ category, search }: BlogGridProps) => {
-  const filtered = allPosts.filter((post) => {
-    const matchCategory = category === "all" || post.category === category;
-    const matchSearch =
-      !search ||
-      post.title.toLowerCase().includes(search.toLowerCase()) ||
-      post.excerpt.toLowerCase().includes(search.toLowerCase());
-    return matchCategory && matchSearch;
-  });
+const formatDate = (iso: string | null) => {
+  if (!iso) return "";
+  try {
+    return new Date(iso).toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  } catch {
+    return "";
+  }
+};
 
-  return (
-    <section className="py-10">
-      {filtered.length === 0 ? (
+const BlogGrid = ({ posts }: BlogGridProps) => {
+  if (posts.length === 0) {
+    return (
+      <section className="py-10">
         <div className="text-center py-20">
           <p className="font-body text-muted-foreground">No posts found matching your criteria.</p>
         </div>
-      ) : (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filtered.map((post, i) => (
+      </section>
+    );
+  }
+
+  return (
+    <section className="py-10">
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {posts.map((post, i) => {
+          const img = resolveAssetUrl(post.cover_image_url) ?? blogPlaceholder;
+          return (
             <motion.article
-              key={post.slug}
+              key={post.id}
               initial={{ opacity: 0, y: 18, filter: "blur(4px)" }}
               whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               viewport={{ once: true, amount: 0.2 }}
@@ -36,7 +48,7 @@ const BlogGrid = ({ category, search }: BlogGridProps) => {
             >
               <div className="h-52 overflow-hidden">
                 <img
-                  src={post.image}
+                  src={img}
                   alt={post.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                 />
@@ -45,9 +57,11 @@ const BlogGrid = ({ category, search }: BlogGridProps) => {
                 <h3 className="font-heading text-lg font-bold text-foreground leading-snug mb-1">
                   {post.title}
                 </h3>
-                <span className="font-body text-xs text-muted-foreground">{post.date}</span>
+                <span className="font-body text-xs text-muted-foreground">
+                  {formatDate(post.published_at ?? post.created_at)}
+                </span>
                 <p className="font-body text-sm text-muted-foreground leading-relaxed mt-3 mb-5 line-clamp-3">
-                  {post.excerpt}
+                  {post.excerpt ?? ""}
                 </p>
                 <Link
                   to={`/blog/${post.slug}`}
@@ -57,9 +71,9 @@ const BlogGrid = ({ category, search }: BlogGridProps) => {
                 </Link>
               </div>
             </motion.article>
-          ))}
-        </div>
-      )}
+          );
+        })}
+      </div>
     </section>
   );
 };

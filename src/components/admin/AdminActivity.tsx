@@ -1,90 +1,71 @@
 import { FileText, GraduationCap, Calendar, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { dashboardAdminApi } from "@/api/index";
+import { useQuery } from "@tanstack/react-query";
 
-const activities = [
-  {
-    icon: FileText,
-    title: "Published new blog",
-    subtitle: "The Science of Karma",
-    status: "Published",
-    date: "April 20, 2024",
-  },
-  {
-    icon: GraduationCap,
-    title: "Created new course",
-    subtitle: "Introduction to Mindfulness",
-    status: "Published",
-    date: "March 22, 2023",
-  },
-  {
-    icon: Calendar,
-    title: "Edited event",
-    subtitle: "Full Moon Yoga Retreat",
-    status: "Unpublished",
-    date: "March 10, 2023",
-  },
-  {
-    icon: FileText,
-    title: "Recognizing Signs of Spiritual Awakening",
-    subtitle: "How to Manage Stress Effectively",
-    status: "Published",
-    date: "April 5, 2023",
-  },
-  {
-    icon: FileText,
-    title: "Published blog",
-    subtitle: "Meditation: Tips for Beginners",
-    status: "Published",
-    date: "April 8, 2023",
-  },
-];
+function resourceIcon(kind: string) {
+  if (kind.includes("course")) return GraduationCap;
+  if (kind.includes("event")) return Calendar;
+  return FileText;
+}
+
+function actionLabel(kind: string, action: string) {
+  return `${action} · ${kind.replace(/_/g, " ")}`;
+}
 
 const AdminActivity = () => {
+  const { data, isPending } = useQuery({
+    queryKey: ["admin", "dashboard", "activity"],
+    queryFn: () => dashboardAdminApi.activity({ page: 1, limit: 12 }),
+  });
+
+  const items = data?.items ?? [];
+
   return (
     <div className="bg-card rounded-xl border border-border shadow-soft">
       <div className="flex items-center justify-between px-5 py-4 border-b border-border">
         <h2 className="text-lg font-heading font-semibold text-foreground">Recent Activity</h2>
-        <button className="text-sm text-primary hover:underline font-body flex items-center gap-1">
-          View All <span>›</span>
-        </button>
       </div>
 
-      {/* Table Header */}
       <div className="grid grid-cols-[1fr_auto_auto] gap-4 px-5 py-2.5 border-b border-border text-xs font-medium text-muted-foreground uppercase tracking-wider font-body">
         <span>Activity</span>
         <span>Date</span>
         <span>Actions</span>
       </div>
 
-      {/* Rows */}
       <div className="divide-y divide-border">
-        {activities.map((item, i) => (
-          <div key={i} className="grid grid-cols-[1fr_auto_auto] gap-4 items-center px-5 py-3.5">
-            <div className="flex items-center gap-3 min-w-0">
-              <item.icon className="w-4 h-4 text-muted-foreground shrink-0" />
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm font-medium text-foreground">{item.title}</span>
-                  <Badge
-                    variant={item.status === "Published" ? "default" : "destructive"}
-                    className={`text-[10px] px-2 py-0.5 ${
-                      item.status === "Published"
-                        ? "bg-accent text-accent-foreground"
-                        : "bg-destructive/10 text-destructive border-destructive/20"
-                    }`}
-                  >
-                    {item.status}
-                  </Badge>
+        {isPending && (
+          <div className="px-5 py-6 text-sm text-muted-foreground font-body">Loading activity…</div>
+        )}
+        {!isPending && items.length === 0 && (
+          <div className="px-5 py-6 text-sm text-muted-foreground font-body">No activity yet.</div>
+        )}
+        {!isPending && items.map((item) => {
+          const Icon = resourceIcon(item.resource_type);
+          const title = actionLabel(item.resource_type, item.action);
+          const date = new Date(item.created_at).toLocaleDateString(undefined, {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+          });
+          return (
+            <div key={item.id} className="grid grid-cols-[1fr_auto_auto] gap-4 items-center px-5 py-3.5">
+              <div className="flex items-center gap-3 min-w-0">
+                <Icon className="w-4 h-4 text-muted-foreground shrink-0" />
+                <div className="min-w-0">
+                  <span className="text-sm font-medium text-foreground block truncate">{title}</span>
+                  {item.resource_title ? (
+                    <p className="text-xs text-muted-foreground truncate">{item.resource_title}</p>
+                  ) : null}
                 </div>
-                <p className="text-xs text-muted-foreground truncate">{item.subtitle}</p>
               </div>
+              <span className="text-xs text-muted-foreground whitespace-nowrap">{date}</span>
+              <button type="button" aria-label="open" className="p-1.5 rounded hover:bg-secondary transition-colors opacity-60">
+                <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
+              </button>
             </div>
-            <span className="text-xs text-muted-foreground whitespace-nowrap">{item.date}</span>
-            <button className="p-1.5 rounded hover:bg-secondary transition-colors">
-              <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
-            </button>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

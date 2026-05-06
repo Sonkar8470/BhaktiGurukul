@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import heroBg from "@/assets/hero-bg.jpg";
 import guruImg from "@/assets/guru-meditation.png";
 import yogaWoman from "@/assets/yoga-woman.png";
@@ -20,12 +19,7 @@ const HeroSection = () => {
       <div className="container mx-auto px-4 lg:px-8 relative z-10">
         <div className="grid lg:grid-cols-3 items-end gap-8">
           {/* Guru */}
-          <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 1, delay: 0.3 }}
-            className="hidden lg:flex justify-center"
-          >
+          <div className="hidden lg:flex justify-center">
             <img
               src={guruImg}
               alt="Spiritual guru in meditation"
@@ -33,15 +27,10 @@ const HeroSection = () => {
               loading="lazy"
               decoding="async"
             />
-          </motion.div>
+          </div>
 
           {/* Center text */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.1 }}
-            className="text-center py-16 lg:py-0"
-          >
+          <div className="text-center py-16 lg:py-0">
             <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-cream leading-tight mb-6 drop-shadow-lg">
               Transform Your Life Through{" "}
               <span className="italic text-gold-light">Spirituality & Yoga</span>
@@ -52,15 +41,10 @@ const HeroSection = () => {
             <button className="bg-gradient-gold text-primary-foreground font-body font-semibold text-base px-8 py-3.5 rounded-full shadow-elevated hover:opacity-90 transition-all hover:scale-105">
               Get Started
             </button>
-          </motion.div>
+          </div>
 
           {/* Yoga woman */}
-          <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 1, delay: 0.3 }}
-            className="hidden lg:flex justify-center"
-          >
+          <div className="hidden lg:flex justify-center">
             <img
               src={yogaWoman}
               alt="Woman meditating"
@@ -68,7 +52,7 @@ const HeroSection = () => {
               loading="lazy"
               decoding="async"
             />
-          </motion.div>
+          </div>
         </div>
       </div>
 

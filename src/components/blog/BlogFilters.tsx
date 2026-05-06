@@ -5,15 +5,11 @@ interface BlogFiltersProps {
   onCategoryChange: (value: string) => void;
   sortBy: string;
   onSortByChange: (value: string) => void;
+  /** If provided, category options are merged with “All” (from API). */
+  dynamicCategories?: string[];
 }
 
-const categories = [
-  { value: "all", label: "All Categories" },
-  { value: "meditation", label: "Meditation" },
-  { value: "spirituality", label: "Spirituality" },
-  { value: "wellness", label: "Wellness" },
-  { value: "philosophy", label: "Philosophy" },
-];
+const fallbackCategories = ["meditation", "spirituality", "wellness", "philosophy", "yoga"];
 
 const sortOptions = [
   { value: "latest", label: "Sort by: Latest" },
@@ -21,7 +17,21 @@ const sortOptions = [
   { value: "popular", label: "Sort by: Popular" },
 ];
 
-const BlogFilters = ({ category, onCategoryChange, sortBy, onSortByChange }: BlogFiltersProps) => {
+const BlogFilters = ({
+  category,
+  onCategoryChange,
+  sortBy,
+  onSortByChange,
+  dynamicCategories,
+}: BlogFiltersProps) => {
+  const merged = new Set([...(dynamicCategories ?? []), ...fallbackCategories]);
+  const categories = [
+    { value: "all", label: "All Categories" },
+    ...Array.from(merged)
+      .sort()
+      .map((c) => ({ value: c, label: c.charAt(0).toUpperCase() + c.slice(1) })),
+  ];
+
   return (
     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 py-8 border-b border-border/50">
       <div className="relative">
