@@ -18,11 +18,15 @@ export const normalizeApiError = (error: unknown): ApiError => {
     }
 
     const status = error.response.status;
-    const responseData = error.response.data as { message?: string } | undefined;
+    const responseData = error.response.data as { message?: string | string[] } | undefined;
+    // The API sends a list when several form fields are wrong.
+    const message = Array.isArray(responseData?.message)
+      ? responseData.message.join(". ")
+      : responseData?.message;
 
     return {
       code: "HTTP_ERROR",
-      message: responseData?.message || "Something went wrong. Please try again.",
+      message: message || "Something went wrong. Please try again.",
       status,
       details: error.response.data,
     };

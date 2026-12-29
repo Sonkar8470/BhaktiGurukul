@@ -51,6 +51,7 @@ const Events = () => {
                   <div className="p-5 space-y-3 flex-1 flex flex-col">
                     <Badge variant="outline" className="text-xs w-fit">{event.event_type}</Badge>
                     <h2 className="text-xl font-heading font-semibold">{event.title}</h2>
+                    <p className="text-sm font-body text-foreground/80 whitespace-pre-line">{event.description}</p>
                     <div className="space-y-1.5 text-sm text-muted-foreground flex-1">
                       <p className="flex items-center gap-2">
                         <CalendarDays className="w-4 h-4 shrink-0" /> {when}

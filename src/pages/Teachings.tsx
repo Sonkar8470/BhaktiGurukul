@@ -93,7 +93,7 @@ const Teachings = () => {
               {(() => {
                 const I = tabIcon(active);
                 return <I className="w-6 h-6 text-primary" />;
-              })}
+              })()}
               Latest {active}
             </h3>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">

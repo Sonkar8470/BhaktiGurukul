@@ -7,10 +7,13 @@ interface EditorTopBarProps {
   onPublish: () => void;
   onPreview: () => void;
   isSaving?: boolean;
+  isBusy?: boolean;
+  /** The post is already on the website. */
+  isLive?: boolean;
   lastSaved?: string;
 }
 
-const EditorTopBar = ({ onSaveDraft, onPublish, onPreview, isSaving, lastSaved }: EditorTopBarProps) => {
+const EditorTopBar = ({ onSaveDraft, onPublish, onPreview, isSaving, isBusy, isLive, lastSaved }: EditorTopBarProps) => {
   return (
     <div className="sticky top-0 z-30 bg-card/95 backdrop-blur-sm border-b border-border px-3 sm:px-4 lg:px-6 py-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <div className="flex min-w-0 items-center gap-2 sm:gap-3 lg:gap-4">
@@ -22,7 +25,7 @@ const EditorTopBar = ({ onSaveDraft, onPublish, onPreview, isSaving, lastSaved }
           Back
         </Link>
         <div className="hidden sm:block h-5 w-px bg-border" />
-        <h1 className="font-heading text-lg sm:text-xl font-semibold text-foreground truncate">Create New Blog</h1>
+        <h1 className="font-heading text-lg sm:text-xl font-semibold text-foreground truncate">{isLive ? "Edit Published Blog" : "Write Blog"}</h1>
         {lastSaved && (
           <span className="hidden md:inline text-xs text-muted-foreground font-body shrink-0">
             {isSaving ? "Saving…" : `Last saved ${lastSaved}`}
@@ -34,12 +37,12 @@ const EditorTopBar = ({ onSaveDraft, onPublish, onPreview, isSaving, lastSaved }
           <Eye className="w-3.5 h-3.5" />
           Preview
         </Button>
-        <Button variant="secondary" size="sm" onClick={onSaveDraft} className="font-body gap-1.5">
+        <Button variant="secondary" size="sm" onClick={onSaveDraft} disabled={isBusy} className="font-body gap-1.5">
           <Save className="w-3.5 h-3.5" />
-          Save Draft
+          {isLive ? "Move to Draft" : "Save Draft"}
         </Button>
-        <Button size="sm" onClick={onPublish} className="font-body bg-primary hover:bg-primary/90">
-          Publish
+        <Button size="sm" onClick={onPublish} disabled={isBusy} className="font-body bg-primary hover:bg-primary/90">
+          {isLive ? "Update" : "Publish"}
         </Button>
       </div>
     </div>

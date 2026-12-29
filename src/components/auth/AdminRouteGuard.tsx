@@ -12,7 +12,7 @@ import { toast } from "@/components/ui/sonner";
 type GuardStage = "loading" | "login" | "otp" | "changePin" | "forgotPin" | "accessDenied";
 
 const mobileRegex = /^\d{10}$/;
-const pinRegex = /^\d{4}$/;
+const pinRegex = /^\d{4,6}$/;
 const otpRegex = /^\d{6}$/;
 const changePinRegex = /^\d{4,6}$/;
 
@@ -76,7 +76,7 @@ const AdminAuthGate = ({ children }: { children: ReactNode }) => {
     }
 
     if (!pinRegex.test(pin)) {
-      setError("PIN must be exactly 4 digits.");
+      setError("PIN must be 4 to 6 digits.");
       return;
     }
 
@@ -229,7 +229,7 @@ const AdminAuthGate = ({ children }: { children: ReactNode }) => {
                     onChange={(e) => setPin(e.target.value)}
                     placeholder="1234"
                     inputMode="numeric"
-                    maxLength={4}
+                    maxLength={6}
                     required
                     className="pr-10"
                   />

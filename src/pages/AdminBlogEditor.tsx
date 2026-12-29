@@ -6,11 +6,13 @@ import { AdminSidebarProvider, useSidebarState } from "@/components/admin/AdminS
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import EditorTopBar from "@/components/admin/editor/EditorTopBar";
 import EditorTitleInput from "@/components/admin/editor/EditorTitleInput";
-import EditorImageUpload from "@/components/admin/editor/EditorImageUpload";
+import ImageUploadField from "@/components/admin/ImageUploadField";
 import EditorContent from "@/components/admin/editor/EditorContent";
 import EditorSidebar from "@/components/admin/editor/EditorSidebar";
 import { blogsAdminApi } from "@/api/index";
 import { excerptFromHtml, getBlogHtml } from "@/lib/blogContent";
+import type { ApiError } from "@/api/index";
+import { resolveAssetUrl } from "@/lib/resolveAssetUrl";
 import type { ContentStatus } from "@/api/types/models";
 
 const AdminBlogEditorInner = () => {
@@ -35,7 +37,9 @@ const AdminBlogEditorInner = () => {
   const [lastSaved, setLastSaved] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isPreview, setIsPreview] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
 
+  const filledId = useRef<string>();
   const autoSaveTimer = useRef<ReturnType<typeof setTimeout>>();
 
   const { data: existing, isPending: loadingBlog } = useQuery({
@@ -45,7 +49,9 @@ const AdminBlogEditorInner = () => {
   });
 
   useEffect(() => {
-    if (!existing) return;
+    // Fill the form once. Later refreshes must not replace what is being typed.
+    if (!existing || filledId.current === existing.id) return;
+    filledId.current = existing.id;
     setTitle(existing.title);
     setContent(getBlogHtml(existing.content));
     setCategory(existing.category ?? "");
@@ -57,15 +63,13 @@ const AdminBlogEditorInner = () => {
     const st = existing.status === "published" ? "published" : "draft";
     setStatus(st as "draft" | "published");
     if (existing.published_at) setPublishDate(new Date(existing.published_at));
-    if (existing.cover_image_url) setFeaturedImage(existing.cover_image_url);
+    setFeaturedImage(existing.cover_image_url);
   }, [existing]);
+
+  const isLive = existing?.status === "published";
 
   const buildPayload = useCallback(() => {
     const ex = excerpt.trim() || excerptFromHtml(content);
-    const httpCover = featuredImage?.startsWith("http") ? featuredImage : null;
-    const cover_image_url: string | null =
-      httpCover ?? existing?.cover_image_url ?? null;
-
     const apiStatus: ContentStatus =
       status === "published" ? "published" : "draft";
 
@@ -74,7 +78,7 @@ const AdminBlogEditorInner = () => {
       content: { html: content },
       category: category.trim() || "general",
       excerpt: ex || null,
-      cover_image_url: cover_image_url ?? null,
+      cover_image_url: featuredImage,
       tags,
       meta_title: metaTitle.trim() || null,
       meta_description: metaDescription.trim() || null,
@@ -94,7 +98,6 @@ const AdminBlogEditorInner = () => {
     publishDate,
     title,
     featuredImage,
-    existing?.cover_image_url,
   ]);
 
   const saveDraft = useCallback(async () => {
@@ -113,21 +116,25 @@ const AdminBlogEditorInner = () => {
       setIsSaving(true);
       if (editId) await blogsAdminApi.update(editId, payload);
       else {
-        await blogsAdminApi.create(payload);
+        // Move to the edit page, so the next save updates this post instead of adding a copy.
+        const created = await blogsAdminApi.create(payload);
+        filledId.current = created.id;
+        navigate(`/admin/blogs/${created.id}/edit`, { replace: true });
       }
+      setStatus("draft");
       setLastSaved(new Date().toLocaleTimeString());
       await qc.invalidateQueries({ queryKey: ["admin", "blogs"] });
       toast({ title: "Saved", description: "Draft synced with the server." });
-    } catch {
+    } catch (error) {
       toast({
         title: "Save failed",
-        description: "Check your session or network.",
+        description: (error as ApiError).message,
         variant: "destructive",
       });
     } finally {
       setIsSaving(false);
     }
-  }, [buildPayload, qc, editId, title]);
+  }, [buildPayload, qc, editId, title, navigate]);
 
   const publish = useCallback(async () => {
     if (!title.trim()) {
@@ -149,6 +156,7 @@ const AdminBlogEditorInner = () => {
         toast({ title: "Blog published!", description: "Changes are live." });
       } else {
         const created = await blogsAdminApi.create(payload);
+        filledId.current = created.id;
         await qc.invalidateQueries({ queryKey: ["admin", "blogs"] });
         toast({ title: "Blog published!", description: "Your blog post is now live." });
         navigate(`/admin/blogs/${created.id}/edit`, { replace: true });
@@ -156,10 +164,10 @@ const AdminBlogEditorInner = () => {
 
       setStatus("published");
       setLastSaved(new Date().toLocaleTimeString());
-    } catch {
+    } catch (error) {
       toast({
         title: "Could not publish",
-        description: "Verify required fields match API limits.",
+        description: (error as ApiError).message,
         variant: "destructive",
       });
     } finally {
@@ -168,23 +176,25 @@ const AdminBlogEditorInner = () => {
   }, [title, buildPayload, qc, editId, navigate]);
 
   useEffect(() => {
-    if (title || content) {
+    // A live post is never autosaved: saving a draft would take it off the website.
+    if ((title || content) && !isLive && !isSaving && !isUploading) {
       clearTimeout(autoSaveTimer.current);
       autoSaveTimer.current = setTimeout(saveDraft, 45000);
     }
     return () => clearTimeout(autoSaveTimer.current);
-  }, [title, content, saveDraft]);
+  }, [title, content, saveDraft, isLive, isSaving, isUploading]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "s") {
         e.preventDefault();
-        saveDraft();
+        if (isLive) void publish();
+        else void saveDraft();
       }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [saveDraft]);
+  }, [saveDraft, publish, isLive]);
 
   const loading = loadingBlog && Boolean(editId);
 
@@ -219,6 +229,8 @@ const AdminBlogEditorInner = () => {
           onPublish={publish}
           onPreview={() => setIsPreview(!isPreview)}
           isSaving={isSaving}
+          isBusy={isSaving || isUploading}
+          isLive={isLive}
           lastSaved={lastSaved ?? undefined}
         />
         <div className="flex-1 p-3 sm:p-4 lg:p-6">
@@ -231,7 +243,7 @@ const AdminBlogEditorInner = () => {
                   <div className="bg-card rounded-xl border border-border p-8 space-y-6">
                     <p className="text-xs font-body text-muted-foreground uppercase tracking-wider">Preview Mode</p>
                     {featuredImage ? (
-                      <img src={featuredImage} alt="Featured" className="w-full h-64 object-cover rounded-xl" />
+                      <img src={resolveAssetUrl(featuredImage)} alt="Featured" className="w-full h-64 object-cover rounded-xl" />
                     ) : null}
                     <h1 className="font-heading text-4xl font-bold text-foreground">
                       {title || "Untitled Post"}
@@ -255,9 +267,9 @@ const AdminBlogEditorInner = () => {
                 ) : (
                   <>
                     <EditorTitleInput value={title} onChange={setTitle} />
-                    <EditorImageUpload image={featuredImage} onImageChange={setFeaturedImage} />
+                    <ImageUploadField image={featuredImage} onImageChange={setFeaturedImage} onUploadingChange={setIsUploading} />
                     {excerptInput}
-                    <EditorContent value={content} onChange={setContent} onSave={saveDraft} />
+                    <EditorContent value={content} onChange={setContent} />
                   </>
                 )}
               </div>

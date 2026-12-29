@@ -1,7 +1,7 @@
 import { apiRequest } from "../request";
 
 const MOBILE_REGEX = /^\d{10}$/;
-const LOGIN_PIN_REGEX = /^\d{4}$/;
+const LOGIN_PIN_REGEX = /^\d{4,6}$/;
 const OTP_REGEX = /^\d{6}$/;
 const CHANGE_PIN_REGEX = /^\d{4,6}$/;
 
@@ -89,7 +89,7 @@ export interface SessionsResponse {
 export const authService = {
   login: (payload: LoginPayload) => {
     assert(MOBILE_REGEX.test(payload.mobile), "Mobile must be exactly 10 digits");
-    assert(LOGIN_PIN_REGEX.test(payload.pin), "PIN must be exactly 4 digits");
+    assert(LOGIN_PIN_REGEX.test(payload.pin), "PIN must be 4 to 6 digits");
 
     return apiRequest<LoginResponse>({
       method: "POST",

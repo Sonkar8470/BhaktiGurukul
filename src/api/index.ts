@@ -23,4 +23,10 @@ export type {
   EventDto,
   TeachingDto,
   MediaFileDto,
+  ContactSubmissionDto,
+  EnrolmentRequestDto,
+  EnrolmentStatusApi,
 } from "./types/models";
+export { learningAdminApi } from "./services/learning.api";
+export type { SaveNodePayload, SaveLessonItemPayload } from "./services/learning.api";
+export type * from "./types/learning";

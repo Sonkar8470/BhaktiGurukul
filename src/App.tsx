@@ -22,6 +22,10 @@ const AdminBlogEditor = lazy(() => import("./pages/AdminBlogEditor.tsx"));
 const AdminCourses = lazy(() => import("./pages/AdminCourses.tsx"));
 const AdminMedia = lazy(() => import("./pages/AdminMedia.tsx"));
 const AdminEvents = lazy(() => import("./pages/AdminEvents.tsx"));
+const AdminLearning = lazy(() => import("./pages/AdminLearning.tsx"));
+const AdminLesson = lazy(() => import("./pages/AdminLesson.tsx"));
+const AdminEnrolments = lazy(() => import("./pages/AdminEnrolments.tsx"));
+const AdminMessages = lazy(() => import("./pages/AdminMessages.tsx"));
 const AdminSettings = lazy(() => import("./pages/AdminSettings.tsx"));
 
 const queryClient = new QueryClient({
@@ -112,6 +116,38 @@ const App = () => (
                 element={(
                   <AdminRouteGuard>
                     <AdminEvents />
+                  </AdminRouteGuard>
+                )}
+              />
+              <Route
+                path="/admin/learning"
+                element={(
+                  <AdminRouteGuard>
+                    <AdminLearning />
+                  </AdminRouteGuard>
+                )}
+              />
+              <Route
+                path="/admin/learning/lessons/:id"
+                element={(
+                  <AdminRouteGuard>
+                    <AdminLesson />
+                  </AdminRouteGuard>
+                )}
+              />
+              <Route
+                path="/admin/enrolments"
+                element={(
+                  <AdminRouteGuard>
+                    <AdminEnrolments />
+                  </AdminRouteGuard>
+                )}
+              />
+              <Route
+                path="/admin/messages"
+                element={(
+                  <AdminRouteGuard>
+                    <AdminMessages />
                   </AdminRouteGuard>
                 )}
               />

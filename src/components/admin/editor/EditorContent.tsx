@@ -11,10 +11,11 @@ const EditorContent = ({ value, onChange, onSave }: EditorContentProps) => {
   const editorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (editorRef.current && !editorRef.current.innerHTML && value) {
+    // Runs when a saved post arrives. While typing, both are already the same.
+    if (editorRef.current && editorRef.current.innerHTML !== value) {
       editorRef.current.innerHTML = value;
     }
-  }, []);
+  }, [value]);
 
   const handleInput = () => {
     if (editorRef.current) {
@@ -85,7 +86,7 @@ const EditorContent = ({ value, onChange, onSave }: EditorContentProps) => {
         suppressContentEditableWarning
         onInput={handleInput}
         onKeyDown={handleKeyDown}
-        data-placeholder="Start writing your blog post…"
+        data-placeholder="Start writing…"
         className="min-h-[400px] outline-none font-body text-foreground text-base leading-relaxed
           prose prose-headings:font-heading prose-headings:text-foreground
           prose-h1:text-3xl prose-h2:text-2xl prose-h3:text-xl

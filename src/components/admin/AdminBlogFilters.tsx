@@ -35,7 +35,7 @@ const AdminBlogFilters = ({
   categories,
   selectedCount,
 }: Props) => {
-  const useNav = useNavigate();
+  const navigate = useNavigate();
   return (
     <div className="space-y-3">
       {/* Row 1: filters + search + new blog */}
@@ -85,7 +85,7 @@ const AdminBlogFilters = ({
           </SelectContent>
         </Select>
 
-        <Button onClick={() => useNav("/admin/blogs/new")} className="bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-body gap-1">
+        <Button onClick={() => navigate("/admin/blogs/new")} className="bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-body gap-1">
           + New Blog
         </Button>
       </div>
