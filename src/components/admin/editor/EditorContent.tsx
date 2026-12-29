@@ -11,10 +11,11 @@ const EditorContent = ({ value, onChange, onSave }: EditorContentProps) => {
   const editorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (editorRef.current && !editorRef.current.innerHTML && value) {
+    // Runs when a saved post arrives. While typing, both are already the same.
+    if (editorRef.current && editorRef.current.innerHTML !== value) {
       editorRef.current.innerHTML = value;
     }
-  }, []);
+  }, [value]);
 
   const handleInput = () => {
     if (editorRef.current) {

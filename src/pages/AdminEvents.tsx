@@ -2,9 +2,12 @@ import { useState, useMemo } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Search, Plus, Trash2, ExternalLink, Filter, Calendar } from "lucide-react";
+import { Search, Plus, Pencil, Trash2, ExternalLink, Filter, Calendar } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { eventsAdminApi } from "@/api/index";
+import type { EventDto } from "@/api/index";
+import EventFormDialog from "@/components/admin/EventFormDialog";
+import { siteUrl } from "@/lib/siteUrl";
 import { toast } from "@/hooks/use-toast";
 
 const AdminEvents = () => {
@@ -17,6 +20,8 @@ const AdminEvents = () => {
   const rows = data?.items ?? [];
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  /** undefined = form closed, null = new event */
+  const [editing, setEditing] = useState<EventDto | null>();
 
   const filtered = useMemo(() => {
     let list = [...rows];
@@ -35,11 +40,11 @@ const AdminEvents = () => {
   }, [rows, search, statusFilter]);
 
   const openPublic = () => {
-    window.open(`${window.location.origin}/events`, "_blank", "noopener,noreferrer");
+    window.open(siteUrl("/events"), "_blank", "noopener,noreferrer");
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this event (soft-delete)?")) return;
+    if (!confirm("Delete this event?")) return;
     try {
       await eventsAdminApi.remove(id);
       await qc.invalidateQueries({ queryKey: ["admin", "events"] });
@@ -56,10 +61,10 @@ const AdminEvents = () => {
           <div>
             <h1 className="text-2xl font-heading font-bold text-foreground">Events</h1>
             <p className="text-sm text-muted-foreground font-body mt-1">
-              Published events appear on `/events`.
+              Published events appear on the Events page.
             </p>
           </div>
-          <Button className="gap-2 opacity-70" variant="outline">
+          <Button className="gap-2" type="button" onClick={() => setEditing(null)}>
             <Plus className="w-4 h-4" /> New Event
           </Button>
         </div>
@@ -97,7 +102,7 @@ const AdminEvents = () => {
         {isPending ? (
           <p className="text-muted-foreground text-sm">Loading…</p>
         ) : (
-          <div className="bg-card border border-border rounded-xl overflow-hidden">
+          <div className="bg-card border border-border rounded-xl overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="border-b border-border bg-muted/30 text-left text-xs uppercase text-muted-foreground">
                 <tr>
@@ -122,10 +127,18 @@ const AdminEvents = () => {
                     <td className="p-3">
                       <Badge variant="outline" className="text-[10px] capitalize">{e.status}</Badge>
                     </td>
-                    <td className="p-3">
+                    <td className="p-3 whitespace-nowrap">
                       <button
                         type="button"
-                        aria-label="delete"
+                        aria-label={`Edit ${e.title}`}
+                        className="p-1.5 rounded hover:bg-secondary"
+                        onClick={() => setEditing(e)}
+                      >
+                        <Pencil className="w-4 h-4 text-muted-foreground" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Delete ${e.title}`}
                         className="p-1.5 rounded hover:bg-destructive/10"
                         onClick={() => handleDelete(e.id)}
                       >
@@ -142,6 +155,7 @@ const AdminEvents = () => {
           </div>
         )}
       </main>
+      {editing !== undefined && <EventFormDialog event={editing} onClose={() => setEditing(undefined)} />}
     </AdminLayout>
   );
 };

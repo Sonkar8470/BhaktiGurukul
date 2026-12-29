@@ -14,7 +14,10 @@ import {
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { coursesAdminApi } from "@/api/index";
+import type { CourseDto } from "@/api/index";
+import CourseFormDialog from "@/components/admin/CourseFormDialog";
 import { formatInr } from "@/lib/formatInr";
+import { siteUrl } from "@/lib/siteUrl";
 import { toast } from "@/hooks/use-toast";
 
 interface AdminCourse {
@@ -23,9 +26,11 @@ interface AdminCourse {
   category: string;
   duration: string;
   students: number;
-  status: "Published" | "Draft";
+  status: "Published" | "Draft" | "Archived";
   price: string;
 }
+
+const STATUS_LABEL = { published: "Published", draft: "Draft", archived: "Archived" } as const;
 
 const AdminCourses = () => {
   const qc = useQueryClient();
@@ -42,7 +47,7 @@ const AdminCourses = () => {
         category: c.category,
         duration: c.duration,
         students: c.student_count,
-        status: c.status === "published" ? ("Published" as const) : ("Draft" as const),
+        status: STATUS_LABEL[c.status],
         price: formatInr(c.price_inr),
       })),
     [data],
@@ -52,6 +57,8 @@ const AdminCourses = () => {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  /** undefined = form closed, null = new course */
+  const [editing, setEditing] = useState<CourseDto | null>();
 
   const categories = useMemo(
     () => Array.from(new Set(courses.map((c) => c.category))),
@@ -88,18 +95,32 @@ const AdminCourses = () => {
   const draftCount = courses.filter((c) => c.status === "Draft").length;
 
   const openPublicCourses = () => {
-    window.open(`${window.location.origin}/courses`, "_blank", "noopener,noreferrer");
+    window.open(siteUrl("/courses"), "_blank", "noopener,noreferrer");
   };
 
   const handleDeleteOne = async (id: string) => {
-    if (!confirm("Delete this course (soft-delete)?")) return;
+    if (!confirm("Delete this course?")) return;
     try {
       await coursesAdminApi.remove(id);
+      setSelectedIds((prev) => prev.filter((x) => x !== id));
       await qc.invalidateQueries({ queryKey: ["admin", "courses"] });
       toast({ title: "Deleted" });
     } catch {
       toast({ title: "Delete failed", variant: "destructive" });
     }
+  };
+
+  const handleDeleteSelected = async () => {
+    if (!confirm(`Delete ${selectedIds.length} selected courses?`)) return;
+    const results = await Promise.allSettled(selectedIds.map((id) => coursesAdminApi.remove(id)));
+    const failed = selectedIds.filter((_, i) => results[i].status === "rejected");
+    setSelectedIds(failed);
+    await qc.invalidateQueries({ queryKey: ["admin", "courses"] });
+    toast(
+      failed.length
+        ? { title: `${failed.length} courses were not deleted`, variant: "destructive" }
+        : { title: "Deleted" },
+    );
   };
 
   return (
@@ -110,8 +131,8 @@ const AdminCourses = () => {
             Course Management
           </h1>
           <Button
-            className="bg-primary text-primary-foreground hover:bg-primary/90 font-body text-sm gap-2 opacity-70"
-            variant="outline"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 font-body text-sm gap-2"
+            onClick={() => setEditing(null)}
           >
             <Plus className="w-4 h-4" /> New Course
           </Button>
@@ -167,12 +188,13 @@ const AdminCourses = () => {
               <option value="all">All Status</option>
               <option value="Published">Published</option>
               <option value="Draft">Draft</option>
+              <option value="Archived">Archived</option>
             </select>
           </div>
           {selectedIds.length > 0 && (
             <div className="flex items-center gap-2 ml-auto">
               <span className="text-xs font-body text-muted-foreground">{selectedIds.length} selected</span>
-              <Button size="sm" variant="destructive" className="text-xs font-body gap-1">
+              <Button size="sm" variant="destructive" className="text-xs font-body gap-1" onClick={handleDeleteSelected}>
                 <Trash2 className="w-3.5 h-3.5" /> Delete
               </Button>
             </div>
@@ -252,16 +274,23 @@ const AdminCourses = () => {
                       <button
                         type="button"
                         className="p-1.5 rounded hover:bg-secondary transition-colors"
+                        aria-label={`View ${course.title} on the website`}
                         onClick={openPublicCourses}
                       >
                         <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
                       </button>
-                      <button type="button" className="p-1.5 rounded hover:bg-secondary transition-colors opacity-50">
+                      <button
+                        type="button"
+                        aria-label={`Edit ${course.title}`}
+                        className="p-1.5 rounded hover:bg-secondary transition-colors"
+                        onClick={() => setEditing(data?.items.find((c) => c.id === course.id))}
+                      >
                         <Pencil className="w-3.5 h-3.5 text-muted-foreground" />
                       </button>
                       <button
                         type="button"
                         className="p-1.5 rounded hover:bg-destructive/10 transition-colors"
+                        aria-label={`Delete ${course.title}`}
                         onClick={() => handleDeleteOne(course.id)}
                       >
                         <Trash2 className="w-3.5 h-3.5 text-destructive" />
@@ -276,11 +305,14 @@ const AdminCourses = () => {
             <GraduationCap className="w-12 h-12 text-muted-foreground/40 mx-auto mb-3" />
             <h3 className="font-heading text-lg font-semibold text-foreground mb-1">No courses found</h3>
             <p className="font-body text-sm text-muted-foreground">
-              Seed courses from the CMS or publish drafts in admin.
+              Use New Course to add the first one, or change the filters.
             </p>
           </div>
         )}
       </main>
+      {editing !== undefined && (
+        <CourseFormDialog course={editing} categories={categories} onClose={() => setEditing(undefined)} />
+      )}
     </AdminLayout>
   );
 };
