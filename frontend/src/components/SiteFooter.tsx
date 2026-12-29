@@ -28,7 +28,7 @@ const SiteFooter = () => {
       <div className="mx-auto grid max-w-[1400px] gap-10 px-5 pb-10 md:grid-cols-2 lg:grid-cols-[2.2fr_1fr_1.6fr]">
         <div className="md:col-span-2 lg:col-span-1">
           <h2 className="max-w-[600px] text-lg leading-snug">
-            Be the first to find out about the newest courses, workshops and community activities!
+            Get a short email when we open a new course or plan a satsang.
           </h2>
           <form onSubmit={handleSubmit} className="mt-5 flex max-w-[495px]">
             <input

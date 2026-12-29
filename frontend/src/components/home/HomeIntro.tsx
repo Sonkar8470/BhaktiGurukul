@@ -12,9 +12,9 @@ const images = [
 ];
 
 const points = [
-  { icon: PersonStanding, text: "Make learning joyful with interactive methods" },
-  { icon: BookText, text: "Share authentic teachings from the scriptures" },
-  { icon: Heart, text: "Build strong values for everyday life" },
+  { icon: PersonStanding, text: "Practise yoga, breathing and meditation step by step" },
+  { icon: BookText, text: "Read the Bhagavad Gita and Upanishads with a teacher" },
+  { icon: Heart, text: "Bring prayer and seva into your daily routine" },
 ];
 
 const HomeIntro = () => {
@@ -35,12 +35,11 @@ const HomeIntro = () => {
         </div>
 
         <div className="rounded-xl bg-card p-6 shadow-soft">
-          <h2 className="font-heading text-[22px] text-foreground/80">What is Bhakti Gurukul?</h2>
+          <h2 className="font-heading text-[22px] text-foreground/80">Welcome to Bhakti Gurukul</h2>
           <p className="mt-2 font-body text-[15px] font-light leading-relaxed text-muted-foreground">
-            Bhakti Gurukul is a place to learn that brings the timeless wisdom of the Vedic tradition together with
-            modern teaching, guiding every student towards devotion, inner peace and good character.
+            In a traditional gurukul, students learned by living close to their teacher. We keep that spirit alive for people with homes, jobs and schools to go to, through scripture study, prayer and good company.
           </p>
-          <p className="mt-4 font-body text-[15px] text-muted-foreground">Our program is carefully designed to:</p>
+          <p className="mt-4 font-body text-[15px] text-muted-foreground">When you join us, you will:</p>
           <ul className="mb-6 mt-4 space-y-5">
             {points.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-3 font-body text-[15px] text-foreground/80">

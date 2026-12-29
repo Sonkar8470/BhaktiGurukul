@@ -37,7 +37,7 @@ const HomeCourses = () => {
     <section className="bg-background px-5 py-[50px]" id="courses">
       <SectionTitle className="uppercase text-foreground/75 md:text-[28px]">Courses</SectionTitle>
       <p className="mb-10 mt-3 text-center font-body text-[15px] text-muted-foreground">
-        Discover our collection of courses that bring timeless wisdom to modern learners.
+        Learn one subject properly, one lesson at a time.
       </p>
       <div className="mx-auto flex max-w-[1380px] flex-wrap justify-center gap-x-[27px] gap-y-10">
         {courses.map((course) => (

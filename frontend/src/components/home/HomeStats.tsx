@@ -5,9 +5,9 @@ import SectionTitle from "@/components/site/SectionTitle";
 
 // Also used on the About page.
 const stats = [
-  { icon: Users, title: "Dedicated Students", value: 10000, note: "and growing every day" },
-  { icon: CalendarDays, title: "Transformative Events", value: 500, note: "bringing people together" },
-  { icon: BookOpen, title: "Online Courses", value: 100, note: "to learn at your own pace" },
+  { icon: Users, title: "Students", value: 10000, note: "learning with us" },
+  { icon: CalendarDays, title: "Events Held", value: 500, note: "satsangs, workshops and retreats" },
+  { icon: BookOpen, title: "Online Courses", value: 100, note: "for beginners and regular students" },
 ];
 
 const Counter = ({ value }: { value: number }) => {
@@ -29,12 +29,11 @@ const Counter = ({ value }: { value: number }) => {
   );
 };
 
-const HomeStats = ({ title = "Our Journey So Far" }: { title?: string }) => (
+const HomeStats = ({ title = "Our Growing Family" }: { title?: string }) => (
   <section className="bg-background px-5 py-[50px]">
     <SectionTitle underline={false} className="font-semibold">{title}</SectionTitle>
     <p className="mx-auto mb-10 mt-4 max-w-[830px] text-center font-body text-sm font-light leading-relaxed text-muted-foreground">
-      What began as a modest wish to share the teachings has grown into a community of seekers. Together we are creating a
-      kinder, more thoughtful society for the future.
+      Every class, kirtan and shared meal brings new friends to the gurukul. Here is what we have done side by side.
     </p>
     <div className="mx-auto grid max-w-[1200px] gap-5 md:grid-cols-3 lg:gap-[50px]">
       {stats.map(({ icon: Icon, title: label, value, note }) => (

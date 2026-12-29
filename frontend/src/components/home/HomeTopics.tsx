@@ -8,10 +8,9 @@ const rows = [
 
 const HomeTopics = () => (
   <section className="bg-gradient-warm relative overflow-hidden py-[50px]">
-    <SectionTitle underline={false}>Explore Devotion, Ethics, and Values</SectionTitle>
+    <SectionTitle underline={false}>What Would You Like to Study?</SectionTitle>
     <p className="mx-auto mb-10 mt-4 max-w-[850px] px-5 text-center font-body text-[15px] font-light leading-relaxed text-foreground">
-      Explore the teachings through easy-to-understand language, videos and good books. Dive into a rich, engaging and
-      meaningful learning experience.
+      Begin with a verse, a story of Krishna or a few quiet minutes of japa. Pick any topic below to see where it leads.
     </p>
     <div className="absolute left-[62px] top-[143px] hidden h-12 w-12 rounded-full bg-saffron/25 lg:block" aria-hidden="true" />
     <div className="relative mx-auto max-w-[1440px] space-y-5 px-5">

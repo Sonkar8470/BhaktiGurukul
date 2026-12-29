@@ -5,22 +5,22 @@ import SectionTitle from "@/components/site/SectionTitle";
 const programs = [
   {
     icon: GraduationCap,
-    title: "Online Courses - learn from home",
-    text: "Build a solid foundation in the teachings with guided courses you can follow from anywhere.",
+    title: "Courses",
+    text: "Follow a subject from the first lesson to the last, at home and in your own time.",
     cta: "View Courses",
     to: "/courses",
   },
   {
     icon: BookOpenText,
-    title: "Teachings - videos, books and lectures",
-    text: "Watch, read and listen to timeless wisdom explained in simple language.",
+    title: "Teachings",
+    text: "Talks, videos and books on the scriptures, explained in simple words.",
     cta: "Start Exploring",
     to: "/teachings",
   },
   {
     icon: CalendarHeart,
-    title: "Events - satsangs and workshops",
-    text: "Meet other seekers and practise together at our gatherings and retreats.",
+    title: "Events",
+    text: "Sing, meditate and ask your questions at our satsangs, workshops and retreats.",
     cta: "See Events",
     to: "/events",
   },
@@ -29,13 +29,12 @@ const programs = [
 const HomePrograms = () => (
   <section className="bg-background pt-4">
     <div className="px-5 text-center">
-      <SectionTitle>Elevate Your Learning with Our Programs</SectionTitle>
+      <SectionTitle>Three Ways to Begin</SectionTitle>
       <p className="mt-3 font-heading text-lg font-medium text-foreground md:text-xl">
-        Grow &amp; Learn with Bhakti Gurukul
+        Study, listen or join us in person
       </p>
       <p className="mx-auto mb-6 mt-3 max-w-[910px] font-body text-sm font-light leading-relaxed text-muted-foreground">
-        Learning here goes beyond textbooks. Our programs build character, knowledge and devotion for a well-rounded
-        journey.
+        Some people like a full course. Others prefer one short talk, or an evening of kirtan with friends. Choose what suits your day.
       </p>
     </div>
     <div className="bg-stripes">
