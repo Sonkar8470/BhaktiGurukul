@@ -26,7 +26,7 @@ export class BlogPost {
   excerpt!: string | null;
 
   @Column({ type: 'jsonb' })
-  content!: Record<string, unknown>;
+  content!: { html: string };
 
   @Column({ type: 'text', nullable: true })
   cover_image_url!: string | null;

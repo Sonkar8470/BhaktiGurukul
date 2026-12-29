@@ -12,7 +12,9 @@ import {
   UseGuards,
   ValidationPipe,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
+import { AUTH_LIMIT } from '../common/http/rate-limits';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { AuthService } from './auth.service';
 import { ChangePinDto } from './dto/change-pin.dto';
@@ -59,6 +61,7 @@ export class AuthController {
     response.clearCookie('refresh_token', clearCookieOptions);
   }
 
+  @Throttle(AUTH_LIMIT)
   @Post('login')
   login(
     @Req() request: Request,
@@ -91,6 +94,7 @@ export class AuthController {
     });
   }
 
+  @Throttle(AUTH_LIMIT)
   @Post('verify-email-otp')
   verifyEmailOtp(
     @Res({ passthrough: true }) response: Response,
@@ -109,7 +113,10 @@ export class AuthController {
   }
 
   @Post('refresh')
-  refresh(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
+  refresh(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
     return this.authService
       .refresh(request.cookies?.refresh_token)
       .then((result) => {
@@ -127,6 +134,7 @@ export class AuthController {
       });
   }
 
+  @Throttle(AUTH_LIMIT)
   @Post('resend-email-otp')
   resendEmailOtp(
     @Body(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
@@ -135,6 +143,7 @@ export class AuthController {
     return this.authService.resendEmailOtp(body);
   }
 
+  @Throttle(AUTH_LIMIT)
   @Post('forgot-pin')
   forgotPin(
     @Body(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
@@ -143,6 +152,7 @@ export class AuthController {
     return this.authService.forgotPin(body);
   }
 
+  @Throttle(AUTH_LIMIT)
   @Post('reset-pin')
   resetPin(
     @Res({ passthrough: true }) response: Response,
@@ -170,6 +180,7 @@ export class AuthController {
     return this.authService.me(user.sub);
   }
 
+  @Throttle(AUTH_LIMIT)
   @UseGuards(JwtAuthGuard)
   @Put('change-pin')
   changePin(
@@ -179,19 +190,21 @@ export class AuthController {
     @Body(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
     body: ChangePinDto,
   ) {
-    return this.authService.changePin(user.sub, body, request).then((result) => {
-      response.cookie(
-        'access_token',
-        result.access_token,
-        this.accessTokenCookieOptions,
-      );
-      response.cookie(
-        'refresh_token',
-        result.refresh_token,
-        this.refreshTokenCookieOptions,
-      );
-      return result.response;
-    });
+    return this.authService
+      .changePin(user.sub, body, request)
+      .then((result) => {
+        response.cookie(
+          'access_token',
+          result.access_token,
+          this.accessTokenCookieOptions,
+        );
+        response.cookie(
+          'refresh_token',
+          result.refresh_token,
+          this.refreshTokenCookieOptions,
+        );
+        return result.response;
+      });
   }
 
   @UseGuards(JwtAuthGuard, FullAccessGuard)

@@ -9,6 +9,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
+import { randomInt } from 'crypto';
 import type { Request } from 'express';
 import { IsNull, Repository } from 'typeorm';
 import { AdminSession } from '../admin-users/entities/admin-session.entity';
@@ -21,6 +22,17 @@ import { LoginDto } from './dto/login.dto';
 import { ResendEmailOtpDto } from './dto/resend-email-otp.dto';
 import { ResetPinDto } from './dto/reset-pin.dto';
 import { VerifyEmailOtpDto } from './dto/verify-email-otp.dto';
+
+const MAX_ATTEMPTS = 5;
+const LOCK_MINUTES = 15;
+
+const OTP_CLEARED = {
+  email_otp_hash: null,
+  email_otp_expires_at: null,
+  email_otp_last_sent_at: null,
+  email_otp_attempts: 0,
+  email_otp_locked_until: null,
+};
 
 @Injectable()
 export class AuthService {
@@ -43,55 +55,24 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    if (user.locked_until && user.locked_until > new Date()) {
+    if (!(await this.takeAttempt(user.id, 'pin'))) {
       throw new ForbiddenException('Account is temporarily locked');
-    }
-
-    if (user.locked_until && user.locked_until <= new Date()) {
-      user.locked_until = null;
-      user.failed_login_count = 0;
-      await this.adminUserRepository.save(user);
     }
 
     const isPinValid = await bcrypt.compare(body.pin, user.pin_hash);
 
     if (!isPinValid) {
-      await this.handleFailedLogin(user);
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    user.failed_login_count = 0;
-    user.locked_until = null;
+    await this.adminUserRepository.update(user.id, {
+      failed_login_count: 0,
+      locked_until: null,
+    });
 
     if (!user.email_verified) {
-      if (
-        user.email_otp_last_sent_at &&
-        Date.now() - user.email_otp_last_sent_at.getTime() < 60 * 1000
-      ) {
-        throw new ForbiddenException(
-          'Please wait 60 seconds before requesting a new OTP',
-        );
-      }
-
-      const otp = this.generateSixDigitOtp();
-      user.email_otp_hash = await bcrypt.hash(otp, 12);
-      user.email_otp_expires_at = new Date(Date.now() + 10 * 60 * 1000);
-      user.email_otp_last_sent_at = new Date();
-      await this.adminUserRepository.save(user);
-
-      try {
-        await this.emailService.sendOtpEmail(user.email, otp, user.name);
-      } catch (error) {
-        user.email_otp_hash = null;
-        user.email_otp_expires_at = null;
-        user.email_otp_last_sent_at = null;
-        await this.adminUserRepository.save(user);
-
-        if (error instanceof InternalServerErrorException) {
-          throw error;
-        }
-        throw new InternalServerErrorException('Failed to send OTP email');
-      }
+      this.enforceOtpCooldown(user);
+      await this.issueAndSendOtp(user);
 
       return {
         response: {
@@ -121,7 +102,6 @@ export class AuthService {
       user,
       request,
     );
-    await this.adminUserRepository.save(user);
 
     return {
       access_token,
@@ -138,25 +118,21 @@ export class AuthService {
       where: { mobile: body.mobile },
     });
 
-    if (!user || !user.is_active || !user.email_otp_hash || !user.email_otp_expires_at) {
+    if (
+      !user ||
+      !user.is_active ||
+      !user.email_otp_hash ||
+      !user.email_otp_expires_at
+    ) {
       throw new UnauthorizedException('Invalid OTP');
     }
 
-    if (user.email_otp_expires_at <= new Date()) {
-      throw new UnauthorizedException('OTP has expired');
-    }
+    await this.checkOtp(user, body.otp);
 
-    const otpMatches = await bcrypt.compare(body.otp, user.email_otp_hash);
-
-    if (!otpMatches) {
-      throw new UnauthorizedException('Invalid OTP');
-    }
-
-    user.email_verified = true;
-    user.email_otp_hash = null;
-    user.email_otp_expires_at = null;
-    user.email_otp_last_sent_at = null;
-    await this.adminUserRepository.save(user);
+    await this.adminUserRepository.update(user.id, {
+      email_verified: true,
+      ...OTP_CLEARED,
+    });
 
     const access_token = await this.generateAccessToken(
       user,
@@ -191,11 +167,17 @@ export class AuthService {
       throw new UnauthorizedException('Invalid refresh token');
     }
 
-    if (payload.token_type !== 'refresh' || !payload.sessionId || !payload.sub) {
+    if (
+      payload.token_type !== 'refresh' ||
+      !payload.sessionId ||
+      !payload.sub
+    ) {
       throw new UnauthorizedException('Invalid refresh token');
     }
 
-    const user = await this.adminUserRepository.findOne({ where: { id: payload.sub } });
+    const user = await this.adminUserRepository.findOne({
+      where: { id: payload.sub },
+    });
     const session = await this.adminSessionRepository.findOne({
       where: { id: payload.sessionId },
     });
@@ -212,7 +194,10 @@ export class AuthService {
       throw new UnauthorizedException('Invalid refresh token');
     }
 
-    const refreshTokenMatches = await bcrypt.compare(refreshToken, session.refresh_token_hash);
+    const refreshTokenMatches = await bcrypt.compare(
+      refreshToken,
+      session.refresh_token_hash,
+    );
 
     if (!refreshTokenMatches) {
       throw new UnauthorizedException('Invalid refresh token');
@@ -222,7 +207,10 @@ export class AuthService {
       user,
       AuthTokenPurpose.FULL_ACCESS,
     );
-    const newRefreshToken = await this.generateRefreshToken(user.id, session.id);
+    const newRefreshToken = await this.generateRefreshToken(
+      user.id,
+      session.id,
+    );
     session.refresh_token_hash = await bcrypt.hash(newRefreshToken, 12);
     session.expires_at = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
     await this.adminSessionRepository.save(session);
@@ -282,24 +270,9 @@ export class AuthService {
       throw new UnauthorizedException('Invalid OTP');
     }
 
-    if (user.email_otp_expires_at <= new Date()) {
-      throw new UnauthorizedException('OTP has expired');
-    }
-
-    const otpMatches = await bcrypt.compare(body.otp, user.email_otp_hash);
-
-    if (!otpMatches) {
-      throw new UnauthorizedException('Invalid OTP');
-    }
+    await this.checkOtp(user, body.otp);
 
     const newPinHash = await bcrypt.hash(body.newPin, 12);
-    user.pin_hash = newPinHash;
-    // Transitional write to support existing NOT NULL DB column.
-    user.password_hash = newPinHash;
-    user.must_change_pin = false;
-    user.email_verified = true;
-    this.clearOtpFields(user);
-
     await this.adminSessionRepository
       .createQueryBuilder()
       .update(AdminSession)
@@ -308,7 +281,16 @@ export class AuthService {
       .andWhere('revoked_at IS NULL')
       .execute();
 
-    await this.adminUserRepository.save(user);
+    await this.adminUserRepository.update(user.id, {
+      pin_hash: newPinHash,
+      // Transitional write to support existing NOT NULL DB column.
+      password_hash: newPinHash,
+      must_change_pin: false,
+      email_verified: true,
+      failed_login_count: 0,
+      locked_until: null,
+      ...OTP_CLEARED,
+    });
 
     return { message: 'PIN reset successfully. Please login again.' };
   }
@@ -326,7 +308,9 @@ export class AuthService {
   }
 
   async me(userId: string) {
-    const user = await this.adminUserRepository.findOne({ where: { id: userId } });
+    const user = await this.adminUserRepository.findOne({
+      where: { id: userId },
+    });
 
     if (!user || !user.is_active) {
       throw new UnauthorizedException('User not found');
@@ -350,7 +334,9 @@ export class AuthService {
   }
 
   async changePin(userId: string, body: ChangePinDto, request: Request) {
-    const user = await this.adminUserRepository.findOne({ where: { id: userId } });
+    const user = await this.adminUserRepository.findOne({
+      where: { id: userId },
+    });
 
     if (!user || !user.is_active || !user.pin_hash) {
       throw new UnauthorizedException('User not found');
@@ -360,6 +346,10 @@ export class AuthService {
       throw new ForbiddenException('New PIN must be different from old PIN');
     }
 
+    if (!(await this.takeAttempt(user.id, 'pin'))) {
+      throw new ForbiddenException('Account is temporarily locked');
+    }
+
     const isOldPinValid = await bcrypt.compare(body.oldPin, user.pin_hash);
 
     if (!isOldPinValid) {
@@ -367,10 +357,14 @@ export class AuthService {
     }
 
     const newPinHash = await bcrypt.hash(body.newPin, 12);
-    user.pin_hash = newPinHash;
-    // Transitional write to support existing NOT NULL DB column.
-    user.password_hash = newPinHash;
-    user.must_change_pin = false;
+    await this.adminUserRepository.update(userId, {
+      pin_hash: newPinHash,
+      // Transitional write to support existing NOT NULL DB column.
+      password_hash: newPinHash,
+      must_change_pin: false,
+      failed_login_count: 0,
+      locked_until: null,
+    });
 
     await this.adminSessionRepository
       .createQueryBuilder()
@@ -384,7 +378,6 @@ export class AuthService {
       user,
       request,
     );
-    await this.adminUserRepository.save(user);
 
     return {
       access_token,
@@ -435,15 +428,44 @@ export class AuthService {
     return { message: 'Session revoked successfully' };
   }
 
-  private async handleFailedLogin(user: AdminUser) {
-    const nextFailedCount = user.failed_login_count + 1;
-    user.failed_login_count = nextFailedCount;
+  /**
+   * Counts the try before the PIN or OTP is checked, in one database step, so
+   * many guesses sent at the same moment cannot pass the limit. The 5th try
+   * starts a 15 minute lock; a correct answer clears the count.
+   */
+  private async takeAttempt(userId: string, kind: 'pin' | 'otp') {
+    const [count, lock] =
+      kind === 'pin'
+        ? ['failed_login_count', 'locked_until']
+        : ['email_otp_attempts', 'email_otp_locked_until'];
+    const next = `CASE WHEN ${lock} IS NULL THEN ${count} + 1 ELSE 1 END`;
 
-    if (nextFailedCount >= 5) {
-      user.locked_until = new Date(Date.now() + 15 * 60 * 1000);
+    const [, affected] = await this.adminUserRepository.query<
+      [unknown[], number]
+    >(
+      `UPDATE admin_users
+       SET ${count} = ${next},
+           ${lock} = CASE WHEN ${next} >= $2
+             THEN NOW() + make_interval(mins => $3) ELSE NULL END
+       WHERE id = $1 AND (${lock} IS NULL OR ${lock} <= NOW())`,
+      [userId, MAX_ATTEMPTS, LOCK_MINUTES],
+    );
+    return affected === 1;
+  }
+
+  /** Asking for a new OTP does not reset the number of wrong tries. */
+  private async checkOtp(user: AdminUser, otp: string) {
+    if (!(await this.takeAttempt(user.id, 'otp'))) {
+      throw new ForbiddenException(
+        `Too many wrong OTPs. Please try again after ${LOCK_MINUTES} minutes`,
+      );
     }
-
-    await this.adminUserRepository.save(user);
+    if (!user.email_otp_expires_at || user.email_otp_expires_at <= new Date()) {
+      throw new UnauthorizedException('OTP has expired');
+    }
+    if (!(await bcrypt.compare(otp, user.email_otp_hash ?? ''))) {
+      throw new UnauthorizedException('Invalid OTP');
+    }
   }
 
   private async createSessionAndTokens(user: AdminUser, request: Request) {
@@ -462,7 +484,10 @@ export class AuthService {
       user,
       AuthTokenPurpose.FULL_ACCESS,
     );
-    const refresh_token = await this.generateRefreshToken(user.id, savedSession.id);
+    const refresh_token = await this.generateRefreshToken(
+      user.id,
+      savedSession.id,
+    );
     savedSession.refresh_token_hash = await bcrypt.hash(refresh_token, 12);
     await this.adminSessionRepository.save(savedSession);
 
@@ -495,7 +520,7 @@ export class AuthService {
   }
 
   private generateSixDigitOtp() {
-    return Math.floor(100000 + Math.random() * 900000).toString();
+    return randomInt(100000, 1000000).toString();
   }
 
   private isOtpCooldownActive(user: AdminUser) {
@@ -513,24 +538,22 @@ export class AuthService {
     }
   }
 
-  private clearOtpFields(user: AdminUser) {
-    user.email_otp_hash = null;
-    user.email_otp_expires_at = null;
-    user.email_otp_last_sent_at = null;
-  }
-
   private async issueAndSendOtp(user: AdminUser) {
     const otp = this.generateSixDigitOtp();
-    user.email_otp_hash = await bcrypt.hash(otp, 12);
-    user.email_otp_expires_at = new Date(Date.now() + 10 * 60 * 1000);
-    user.email_otp_last_sent_at = new Date();
-    await this.adminUserRepository.save(user);
+    await this.adminUserRepository.update(user.id, {
+      email_otp_hash: await bcrypt.hash(otp, 12),
+      email_otp_expires_at: new Date(Date.now() + 10 * 60 * 1000),
+      email_otp_last_sent_at: new Date(),
+    });
 
     try {
       await this.emailService.sendOtpEmail(user.email, otp, user.name);
     } catch (error) {
-      this.clearOtpFields(user);
-      await this.adminUserRepository.save(user);
+      await this.adminUserRepository.update(user.id, {
+        email_otp_hash: null,
+        email_otp_expires_at: null,
+        email_otp_last_sent_at: null,
+      });
 
       if (error instanceof InternalServerErrorException) {
         throw error;
@@ -540,10 +563,7 @@ export class AuthService {
   }
 
   private extractIpAddress(request: Request) {
-    const forwardedFor = request.headers['x-forwarded-for'];
-    if (typeof forwardedFor === 'string') {
-      return forwardedFor.split(',')[0]?.trim() || null;
-    }
+    // Express already reads the proxy header safely (see "trust proxy").
     return request.ip ?? null;
   }
 

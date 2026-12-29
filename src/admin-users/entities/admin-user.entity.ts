@@ -43,6 +43,12 @@ export class AdminUser {
   @Column({ type: 'timestamptz', nullable: true })
   email_otp_last_sent_at!: Date | null;
 
+  @Column({ type: 'int', default: 0 })
+  email_otp_attempts!: number;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  email_otp_locked_until!: Date | null;
+
   @Column({
     type: 'enum',
     enum: AdminRole,

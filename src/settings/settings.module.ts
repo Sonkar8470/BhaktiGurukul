@@ -1,9 +1,15 @@
 import { Module } from '@nestjs/common';
-import { SettingsController } from './settings.controller';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import {
+  SettingsController,
+  AdminSettingsController,
+} from './settings.controller';
 import { SettingsService } from './settings.service';
+import { SiteSetting } from './entities/site-setting.entity';
 
 @Module({
-  controllers: [SettingsController],
-  providers: [SettingsService]
+  imports: [TypeOrmModule.forFeature([SiteSetting])],
+  controllers: [SettingsController, AdminSettingsController],
+  providers: [SettingsService],
 })
 export class SettingsModule {}

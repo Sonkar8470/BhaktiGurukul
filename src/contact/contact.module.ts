@@ -1,9 +1,15 @@
 import { Module } from '@nestjs/common';
-import { ContactController } from './contact.controller';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import {
+  ContactController,
+  AdminContactController,
+} from './contact.controller';
 import { ContactService } from './contact.service';
+import { ContactSubmission } from './entities/contact-submission.entity';
 
 @Module({
-  controllers: [ContactController],
-  providers: [ContactService]
+  imports: [TypeOrmModule.forFeature([ContactSubmission])],
+  controllers: [ContactController, AdminContactController],
+  providers: [ContactService],
 })
 export class ContactModule {}

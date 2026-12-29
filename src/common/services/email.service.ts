@@ -1,4 +1,8 @@
-import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Resend } from 'resend';
 import { generateOtpEmailTemplate } from '../email/templates/otp-email.template';
@@ -13,8 +17,10 @@ export class EmailService {
   async sendOtpEmail(email: string, otp: string, userName?: string) {
     const { subject, text, html } = generateOtpEmailTemplate(otp, userName);
 
-    if (this.configService.get<string>('NODE_ENV') !== 'production') {
+    // Only for local work. A server without NODE_ENV must never log OTPs.
+    if (this.configService.get<string>('NODE_ENV') === 'development') {
       this.logger.log(`DEV OTP for ${email}: ${otp}`);
+      if (!this.configService.get<string>('RESEND_API_KEY')) return;
     }
 
     await this.sendEmail({
