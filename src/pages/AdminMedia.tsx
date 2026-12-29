@@ -51,11 +51,7 @@ const AdminMedia = () => {
   const mediaItems = data?.items ?? [];
 
   const uploadMut = useMutation({
-    mutationFn: (files: FileList | null) => {
-      const f = files?.[0];
-      if (!f) return Promise.resolve(null);
-      return mediaAdminApi.upload(f);
-    },
+    mutationFn: (file: File) => mediaAdminApi.upload(file),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["admin", "media"] });
       toast({ title: "Uploaded" });
@@ -105,8 +101,10 @@ const AdminMedia = () => {
           className="hidden"
           accept="image/*,video/*,audio/*,.pdf,.doc,.docx"
           onChange={(e) => {
-            uploadMut.mutate(e.target.files);
+            // Take the file first: clearing the input also empties its file list.
+            const file = e.target.files?.[0];
             e.target.value = "";
+            if (file) uploadMut.mutate(file);
           }}
         />
 

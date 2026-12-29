@@ -21,6 +21,8 @@ export interface BlogPostDto {
   author_name: string;
   status: ContentStatus;
   published_at: string | null;
+  meta_title?: string | null;
+  meta_description?: string | null;
   view_count?: number;
   created_at: string;
   updated_at: string;

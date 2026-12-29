@@ -1,4 +1,7 @@
 const getBackendOrigin = (): string => {
+  const configured = import.meta.env.VITE_API_URL as string | undefined;
+  if (configured) return configured;
+
   if (import.meta.env.DEV) {
     return "http://localhost:3000";
   }
