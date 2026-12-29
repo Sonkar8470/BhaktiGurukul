@@ -23,4 +23,7 @@ export type {
   EventDto,
   TeachingDto,
   MediaFileDto,
+  ContactSubmissionDto,
+  EnrolmentRequestDto,
+  EnrolmentStatusApi,
 } from "./types/models";

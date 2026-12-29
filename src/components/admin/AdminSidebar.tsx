@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, FileText, GraduationCap, Calendar, Image, Settings, LogOut, PanelLeftClose, PanelLeft } from "lucide-react";
+import { LayoutDashboard, FileText, GraduationCap, Calendar, Image, Inbox, Mail, Settings, LogOut, PanelLeftClose, PanelLeft } from "lucide-react";
 import adminAvatar from "@/assets/admin-avatar.jpg";
 import { useSidebarState } from "./AdminSidebarContext";
+import { useInboxCounts } from "@/hooks/useInboxCounts";
 import { authService } from "@/api";
 import { toast } from "@/components/ui/sonner";
 import {
@@ -22,6 +23,8 @@ const navItems = [
   { label: "Blogs", icon: FileText, path: "/admin/blogs" },
   { label: "Courses", icon: GraduationCap, path: "/admin/courses" },
   { label: "Events", icon: Calendar, path: "/admin/events" },
+  { label: "Enrolments", icon: Inbox, path: "/admin/enrolments" },
+  { label: "Messages", icon: Mail, path: "/admin/messages" },
   { label: "Media", icon: Image, path: "/admin/media" },
   { label: "Settings", icon: Settings, path: "/admin/settings" },
 ];
@@ -29,6 +32,11 @@ const navItems = [
 const AdminSidebar = () => {
   const location = useLocation();
   const { collapsed, toggle, isMobile, mobileOpen, setMobileOpen } = useSidebarState();
+  const inbox = useInboxCounts();
+  const newItems: Record<string, number> = {
+    "/admin/enrolments": inbox.enrolments,
+    "/admin/messages": inbox.messages,
+  };
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const handleLogout = async () => {
@@ -87,12 +95,13 @@ const AdminSidebar = () => {
       <nav className="flex-1 py-4 px-2 space-y-1">
         {navItems.map((item) => {
           const isActive = location.pathname === item.path;
+          const count = newItems[item.path] ?? 0;
           return (
             <Link
               key={item.label}
               to={item.path}
-              title={collapsed ? item.label : undefined}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-body transition-colors ${
+              title={collapsed ? (count ? `${item.label} (${count} new)` : item.label) : undefined}
+              className={`relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-body transition-colors ${
                 isActive
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -103,6 +112,15 @@ const AdminSidebar = () => {
             >
               <item.icon className="w-4 h-4 shrink-0" />
               {!collapsed && item.label}
+              {count > 0 && (
+                <span
+                  className={`flex items-center justify-center rounded-full bg-destructive text-destructive-foreground font-bold ${
+                    collapsed ? "absolute top-1 right-1 h-2 w-2" : "ml-auto h-5 min-w-5 px-1.5 text-[11px]"
+                  }`}
+                >
+                  {collapsed ? <span className="sr-only">{count} new</span> : count}
+                </span>
+              )}
             </Link>
           );
         })}

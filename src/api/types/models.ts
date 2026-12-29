@@ -133,6 +133,8 @@ export interface ContactSubmissionDto {
   subject: string;
   message: string;
   is_read: boolean;
+  /** Only in admin responses. */
+  admin_notes?: string | null;
   created_at: string;
 }
 
@@ -145,6 +147,8 @@ export interface EnrolmentRequestDto {
   email: string;
   phone: string | null;
   status: EnrolmentStatusApi;
+  /** Only in admin responses. */
+  admin_notes?: string | null;
   created_at: string;
   course?: CourseDto;
 }
