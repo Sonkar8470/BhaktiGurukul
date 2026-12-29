@@ -1,0 +1,1 @@
+import{a0 as e}from"./index-B8I338m1.js";function i(r){if(!r)return;if(r.startsWith("http"))return r;const s=e.baseURL.replace(/\/+$/,""),t=r.startsWith("/")?r:`/${r}`;return`${s}${t}`}export{i as r};
