@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, FileText, GraduationCap, Calendar, Image, Inbox, Mail, Settings, LogOut, PanelLeftClose, PanelLeft } from "lucide-react";
+import { BookOpen, LayoutDashboard, FileText, GraduationCap, Calendar, Image, Inbox, Mail, Settings, LogOut, PanelLeftClose, PanelLeft } from "lucide-react";
 import adminAvatar from "@/assets/admin-avatar.jpg";
 import { useSidebarState } from "./AdminSidebarContext";
 import { useInboxCounts } from "@/hooks/useInboxCounts";
@@ -21,6 +21,7 @@ import {
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/admin" },
   { label: "Blogs", icon: FileText, path: "/admin/blogs" },
+  { label: "Lessons", icon: BookOpen, path: "/admin/learning" },
   { label: "Courses", icon: GraduationCap, path: "/admin/courses" },
   { label: "Events", icon: Calendar, path: "/admin/events" },
   { label: "Enrolments", icon: Inbox, path: "/admin/enrolments" },
@@ -94,7 +95,7 @@ const AdminSidebar = () => {
       {/* Nav */}
       <nav className="flex-1 py-4 px-2 space-y-1">
         {navItems.map((item) => {
-          const isActive = location.pathname === item.path;
+          const isActive = location.pathname === item.path || (item.path !== "/admin" && location.pathname.startsWith(`${item.path}/`));
           const count = newItems[item.path] ?? 0;
           return (
             <Link
