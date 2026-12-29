@@ -1,9 +1,15 @@
 import { Module } from '@nestjs/common';
-import { TeachingsController } from './teachings.controller';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import {
+  TeachingsController,
+  AdminTeachingsController,
+} from './teachings.controller';
 import { TeachingsService } from './teachings.service';
+import { Teaching } from './entities/teaching.entity';
 
 @Module({
-  controllers: [TeachingsController],
-  providers: [TeachingsService]
+  imports: [TypeOrmModule.forFeature([Teaching])],
+  controllers: [TeachingsController, AdminTeachingsController],
+  providers: [TeachingsService],
 })
 export class TeachingsModule {}

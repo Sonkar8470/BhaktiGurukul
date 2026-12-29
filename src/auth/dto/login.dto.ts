@@ -7,6 +7,6 @@ export class LoginDto {
   mobile!: string;
 
   @Transform(({ value }) => String(value ?? ''))
-  @Matches(/^\d{4}$/, { message: 'pin must be exactly 4 digits' })
-  pin!: string; 
+  @Matches(/^\d{4,6}$/, { message: 'pin must be 4 to 6 digits' })
+  pin!: string;
 }

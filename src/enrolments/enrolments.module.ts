@@ -1,9 +1,16 @@
 import { Module } from '@nestjs/common';
-import { EnrolmentsController } from './enrolments.controller';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { CoursesModule } from '../courses/courses.module';
+import {
+  AdminEnrolmentsController,
+  EnrolmentsController,
+} from './enrolments.controller';
 import { EnrolmentsService } from './enrolments.service';
+import { EnrolmentRequest } from './entities/enrolment-request.entity';
 
 @Module({
-  controllers: [EnrolmentsController],
-  providers: [EnrolmentsService]
+  imports: [TypeOrmModule.forFeature([EnrolmentRequest]), CoursesModule],
+  controllers: [EnrolmentsController, AdminEnrolmentsController],
+  providers: [EnrolmentsService],
 })
 export class EnrolmentsModule {}
