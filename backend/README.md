@@ -1,6 +1,6 @@
 # Bhakti Gurukul API
 
-NestJS + PostgreSQL backend for [BhaktiGurukul](https://github.com/Sonkar8470/BhaktiGurukul).
+NestJS + PostgreSQL backend. The website is in [`frontend`](../frontend). Run every command below inside the `backend` folder.
 
 ## Run it locally
 

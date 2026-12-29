@@ -1,0 +1,7 @@
+node_modules
+.DS_Store
+
+# Passwords and keys must never be committed. Only the example file is.
+.env
+.env.*
+!.env.example
