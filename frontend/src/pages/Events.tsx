@@ -3,6 +3,10 @@ import SiteFooter from "@/components/SiteFooter";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CalendarDays, MapPin } from "lucide-react";
+import CallToAction from "@/components/site/CallToAction";
+import PageHero from "@/components/site/PageHero";
+import SectionTitle from "@/components/site/SectionTitle";
+import heroBg from "@/assets/event-retreat.jpg";
 import { eventsPublicApi } from "@/api/index";
 import { useQuery } from "@tanstack/react-query";
 import { resolveAssetUrl } from "@/lib/resolveAssetUrl";
@@ -18,23 +22,19 @@ const Events = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SiteHeader />
-      <main className="container mx-auto px-4 md:px-6 py-10 md:py-14 space-y-8">
-        <section className="space-y-2">
-          <h1 className="text-3xl md:text-4xl font-heading font-bold">Upcoming Events</h1>
-          <p className="text-muted-foreground font-body">
-            Join satsangs, workshops, and spiritual gatherings.
-          </p>
-        </section>
+      <PageHero title="Our Events" tagline="Satsangs, workshops and spiritual gatherings" image={heroBg} />
+      <main className="mx-auto max-w-[1320px] px-5 py-[50px]">
+        <SectionTitle>Upcoming Events</SectionTitle>
 
         {isError && (
-          <p className="text-sm text-muted-foreground font-body">Could not load events.</p>
+          <p className="py-10 text-center text-[15px] text-muted-foreground font-body">Could not load events.</p>
         )}
         {isPending && (
-          <p className="text-sm text-muted-foreground font-body">Loading events…</p>
+          <p className="py-10 text-center text-[15px] text-muted-foreground font-body">Loading events…</p>
         )}
 
         {!isPending && (
-          <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          <section className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             {events.map((event) => {
               const when = new Date(event.start_date).toLocaleString(undefined, {
                 dateStyle: "medium",
@@ -42,7 +42,7 @@ const Events = () => {
               });
               const img = resolveAssetUrl(event.cover_image_url);
               return (
-                <article key={event.id} className="bg-card border border-border rounded-xl overflow-hidden flex flex-col">
+                <article key={event.id} className="overflow-hidden rounded-[10px] border border-b-4 border-saffron/35 bg-card flex flex-col">
                   {img ? (
                     <div className="h-44 overflow-hidden">
                       <img src={img} alt="" className="w-full h-full object-cover" />
@@ -50,7 +50,7 @@ const Events = () => {
                   ) : null}
                   <div className="p-5 space-y-3 flex-1 flex flex-col">
                     <Badge variant="outline" className="text-xs w-fit">{event.event_type}</Badge>
-                    <h2 className="text-xl font-heading font-semibold">{event.title}</h2>
+                    <h3 className="text-lg font-heading font-medium text-gold">{event.title}</h3>
                     <p className="text-sm font-body text-foreground/80 whitespace-pre-line">{event.description}</p>
                     <div className="space-y-1.5 text-sm text-muted-foreground flex-1">
                       <p className="flex items-center gap-2">
@@ -63,13 +63,13 @@ const Events = () => {
                       )}
                     </div>
                     {event.registration_link ? (
-                      <Button asChild className="w-full mt-2">
+                      <Button asChild className="mt-2 h-11 w-full rounded-full">
                         <a href={event.registration_link} target="_blank" rel="noreferrer">
                           Register
                         </a>
                       </Button>
                     ) : (
-                      <Button className="w-full mt-2" type="button" variant="secondary" disabled>
+                      <Button className="mt-2 h-11 w-full rounded-full" type="button" variant="secondary" disabled>
                         Details coming soon
                       </Button>
                     )}
@@ -81,9 +81,14 @@ const Events = () => {
         )}
 
         {!isPending && !isError && events.length === 0 && (
-          <p className="text-muted-foreground font-body text-sm">No published events yet. Check back soon.</p>
+          <p className="py-10 text-center font-body text-[15px] text-muted-foreground">No published events yet. Check back soon.</p>
         )}
       </main>
+      <CallToAction
+        title="Would You Like to Host or Join Us?"
+        text="Write to us about upcoming gatherings, group visits or volunteering."
+        links={[{ label: "Contact Us", to: "/contact" }]}
+      />
       <SiteFooter />
     </div>
   );

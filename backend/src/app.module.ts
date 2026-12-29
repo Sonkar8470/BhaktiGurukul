@@ -22,6 +22,8 @@ import { getDbSsl } from './common/config/env';
 import { DEFAULT_LIMIT } from './common/http/rate-limits';
 import { LearningModule } from './learning/learning.module';
 import { StudentsModule } from './students/students.module';
+import { ProductsModule } from './products/products.module';
+import { OrdersModule } from './orders/orders.module';
 
 @Module({
   imports: [
@@ -60,6 +62,8 @@ import { StudentsModule } from './students/students.module';
     CommonModule,
     LearningModule,
     StudentsModule,
+    ProductsModule,
+    OrdersModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],

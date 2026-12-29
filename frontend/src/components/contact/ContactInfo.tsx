@@ -1,24 +1,24 @@
 import { Mail, Phone, MapPin, Clock } from "lucide-react";
-import { motion } from "framer-motion";
+import { siteInfo } from "@/lib/siteInfo";
 
 const infoCards = [
   {
     icon: Mail,
     title: "Email Us",
-    detail: "info@vrajesh.com",
+    detail: siteInfo.email,
     sub: "We respond within 24 hours",
   },
   {
     icon: Phone,
     title: "Call Us",
-    detail: "+91 98765 43210",
+    detail: siteInfo.phone,
     sub: "Mon–Sat, 9 AM – 6 PM IST",
   },
   {
     icon: MapPin,
     title: "Visit Us",
-    detail: "Vrindavan Ashram",
-    sub: "Mathura, Uttar Pradesh, India",
+    detail: siteInfo.addressName,
+    sub: siteInfo.address,
   },
   {
     icon: Clock,
@@ -29,29 +29,18 @@ const infoCards = [
 ];
 
 const ContactInfo = () => (
-  <section className="py-16 bg-background">
-    <div className="container mx-auto px-4 lg:px-8">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {infoCards.map((card, i) => (
-          <motion.div
-            key={card.title}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.1 }}
-            className="bg-card rounded-xl border border-border p-6 text-center hover:shadow-card transition-shadow group"
-          >
-            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4 group-hover:bg-primary/20 transition-colors">
-              <card.icon className="w-5 h-5 text-primary" />
-            </div>
-            <h3 className="font-heading text-lg font-semibold text-foreground mb-1">
-              {card.title}
-            </h3>
-            <p className="font-body text-sm font-medium text-foreground">{card.detail}</p>
-            <p className="font-body text-xs text-muted-foreground mt-1">{card.sub}</p>
-          </motion.div>
-        ))}
-      </div>
+  <section className="bg-stripes">
+    <div className="mx-auto grid max-w-[1320px] gap-6 px-5 py-[30px] sm:grid-cols-2 lg:grid-cols-4">
+      {infoCards.map(({ icon: Icon, title, detail, sub }) => (
+        <div key={title} className="rounded-[10px] bg-card p-[26px] text-center shadow-card">
+          <span className="mx-auto flex h-[45px] w-[43px] items-center justify-center rounded-[5px] bg-saffron/15 text-gold">
+            <Icon size={24} aria-hidden="true" />
+          </span>
+          <h2 className="mt-4 font-heading text-lg font-medium text-gold">{title}</h2>
+          <p className="mt-2 break-words font-body text-[15px] text-foreground">{detail}</p>
+          <p className="mt-1 font-body text-[13px] text-muted-foreground">{sub}</p>
+        </div>
+      ))}
     </div>
   </section>
 );

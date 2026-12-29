@@ -5,7 +5,7 @@ import AboutIntro from "@/components/about/AboutIntro";
 import AboutGuru from "@/components/about/AboutGuru";
 import AboutValues from "@/components/about/AboutValues";
 import AboutTimeline from "@/components/about/AboutTimeline";
-import AboutImpact from "@/components/about/AboutImpact";
+import HomeStats from "@/components/home/HomeStats";
 import AboutCTA from "@/components/about/AboutCTA";
 
 const About = () => {
@@ -17,7 +17,7 @@ const About = () => {
       <AboutGuru />
       <AboutValues />
       <AboutTimeline />
-      <AboutImpact />
+      <HomeStats title="Making an Impact" />
       <AboutCTA />
       <SiteFooter />
     </div>

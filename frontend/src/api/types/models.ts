@@ -87,7 +87,9 @@ export interface DashboardSummary {
   courses: { total: number; published: number };
   events: { total: number; published: number };
   teachings: { total: number; published: number };
+  products: { total: number; published: number };
   enrolments: { pending: number };
+  orders: { pending: number };
   contact: { unread: number };
   media: { total: number };
 }
@@ -151,4 +153,40 @@ export interface EnrolmentRequestDto {
   admin_notes?: string | null;
   created_at: string;
   course?: CourseDto;
+}
+
+export interface ProductDto {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+  price_inr: string;
+  /** Price before a discount. null = not on sale */
+  old_price_inr: string | null;
+  cover_image_url: string | null;
+  status: ContentStatus;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export type OrderStatusApi = "pending" | "confirmed" | "shipped" | "delivered" | "cancelled";
+
+/** What a visitor gets back after ordering. */
+export interface OrderReceiptDto {
+  id: string;
+  order_number: number;
+  total_inr: string;
+  status: OrderStatusApi;
+  created_at: string;
+}
+
+export interface OrderDto extends OrderReceiptDto {
+  name: string;
+  email: string;
+  phone: string;
+  address: string;
+  admin_notes: string | null;
+  items: { id: string; product_id: string | null; title: string; price_inr: string; quantity: number }[];
 }

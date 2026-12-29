@@ -1,32 +1,41 @@
-import { motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
+import type { TeachingDto } from "@/api/types/models";
+import SectionTitle from "@/components/site/SectionTitle";
+import { resolveAssetUrl } from "@/lib/resolveAssetUrl";
 import featuredImg from "@/assets/featured-teaching.jpg";
 
-const TeachingsFeatured = () => (
-  <section className="py-10">
-    <div className="flex items-center gap-3 mb-6">
-      <span className="w-10 h-px bg-border" />
-      <h3 className="font-heading text-2xl font-bold text-foreground">Featured Teaching</h3>
-      <span className="w-10 h-px bg-border" />
-    </div>
-    <motion.div
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.6 }}
-      className="relative rounded-2xl overflow-hidden shadow-elevated group cursor-pointer"
-    >
-      <img src={featuredImg} alt="Awakening the Soul" loading="lazy" className="w-full h-64 md:h-80 object-cover group-hover:scale-[1.02] transition-transform duration-700" />
-      <div className="absolute inset-0 bg-gradient-to-r from-warm-brown/60 via-warm-brown/30 to-transparent flex items-center">
-        <div className="p-8 md:p-12 max-w-md">
-          <h4 className="font-heading text-3xl md:text-4xl font-bold text-cream mb-2">Awakening the Soul</h4>
-          <p className="font-body text-sm text-cream/80 mb-5">Begin Your Spiritual Transformation</p>
-          <button className="bg-accent text-accent-foreground font-body text-sm font-semibold px-6 py-2.5 rounded-lg hover:bg-accent/85 active:scale-[0.97] transition-all duration-150">
-            Learn More
-          </button>
-        </div>
-      </div>
-    </motion.div>
-  </section>
-);
+/** The first teaching with `is_featured` set. Hidden when there is none with a link to open. */
+const TeachingsFeatured = ({ teachings }: { teachings: TeachingDto[] }) => {
+  const teaching = teachings.find((t) => t.is_featured && t.resource_url);
+  if (!teaching?.resource_url) return null;
+
+  return (
+    <section className="bg-grid px-5 py-[50px]">
+      <SectionTitle>Featured Teaching</SectionTitle>
+      <a
+        href={teaching.resource_url}
+        target="_blank"
+        rel="noreferrer"
+        className="mx-auto mt-8 block max-w-[900px] rounded-[5px] border border-saffron bg-card p-2.5 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <img
+          src={resolveAssetUrl(teaching.thumbnail_url) ?? featuredImg}
+          alt=""
+          loading="lazy"
+          className="h-56 w-full object-cover md:h-[340px]"
+        />
+        <h3 className="mt-5 font-heading text-lg font-medium text-foreground">{teaching.title}</h3>
+        {teaching.description && (
+          <p className="mx-auto mt-1.5 line-clamp-2 max-w-[640px] font-body text-[15px] text-muted-foreground">
+            {teaching.description}
+          </p>
+        )}
+        <span className="mb-3 mt-4 inline-flex items-center gap-2 font-body text-[15px] text-primary">
+          Open Teaching <ArrowRight size={17} aria-hidden="true" />
+        </span>
+      </a>
+    </section>
+  );
+};
 
 export default TeachingsFeatured;

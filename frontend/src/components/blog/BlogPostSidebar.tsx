@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Facebook, Twitter, Instagram, Linkedin, Mail, ArrowRight } from "lucide-react";
-import { useState } from "react";
+import SocialLinks from "@/components/site/SocialLinks";
+import { useNewsletterSignup } from "@/hooks/useNewsletterSignup";
 import authorImg from "@/assets/author-vrajesh.jpg";
 
 export interface RelatedPostCard {
@@ -17,7 +17,7 @@ interface Props {
 }
 
 const BlogPostSidebar = ({ relatedPosts }: Props) => {
-  const [email, setEmail] = useState("");
+  const { email, setEmail, sending, handleSubmit } = useNewsletterSignup();
 
   return (
     <motion.aside
@@ -26,8 +26,8 @@ const BlogPostSidebar = ({ relatedPosts }: Props) => {
       transition={{ duration: 0.5, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
       className="w-full lg:w-80 flex-shrink-0 space-y-8"
     >
-      <div className="bg-card rounded-xl p-6 shadow-card">
-        <h3 className="font-heading text-xl font-bold text-foreground mb-5">Explore More Posts</h3>
+      <div className="bg-card rounded-[10px] p-6 shadow-card">
+        <h3 className="font-heading text-lg font-medium text-gold mb-5">Explore More Posts</h3>
         <div className="space-y-4">
           {relatedPosts.length === 0 ? (
             <p className="text-sm text-muted-foreground font-body">More posts will appear here soon.</p>
@@ -55,51 +55,48 @@ const BlogPostSidebar = ({ relatedPosts }: Props) => {
         </div>
       </div>
 
-      <div className="bg-card rounded-xl p-6 shadow-card">
-        <h3 className="font-heading text-xl font-bold text-foreground mb-2">Join the Journey</h3>
+      <div className="bg-card rounded-[10px] p-6 shadow-card">
+        <h3 className="font-heading text-lg font-medium text-gold mb-2">Join the Journey</h3>
         <p className="font-body text-sm text-muted-foreground mb-4">
           Get the latest updates on spiritual growth, meditation, and wellness.
         </p>
-        <div className="relative mb-3">
+        <form onSubmit={handleSubmit} className="space-y-3">
           <input
             type="email"
+            required
+            maxLength={255}
+            autoComplete="email"
+            aria-label="Email address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Your email address."
-            className="w-full font-body text-sm bg-background border border-border rounded-lg py-2.5 pl-4 pr-10 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/40"
+            placeholder="Enter Your Email"
+            className="h-11 w-full rounded-[10px] border border-saffron bg-background px-4 font-body text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
-          <ArrowRight className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/50" size={16} />
-        </div>
-        <button type="button" className="w-full bg-gradient-gold text-primary-foreground font-body text-sm font-medium py-2.5 rounded-lg hover:opacity-90 transition-opacity">
-          Subscribe
-        </button>
-        <div className="flex items-center justify-center gap-2 mt-4">
-          {[Facebook, Twitter, Instagram, Linkedin, Mail].map((Icon, i) => (
-            <a
-              key={i}
-              href="#"
-              className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
-            >
-              <Icon size={14} />
-            </a>
-          ))}
-        </div>
+          <button
+            type="submit"
+            disabled={sending}
+            className="h-11 w-full rounded-[10px] bg-primary font-body font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          >
+            {sending ? "Sending…" : "Subscribe"}
+          </button>
+        </form>
+        <SocialLinks className="mt-4 justify-center" />
       </div>
 
-      <div className="bg-card rounded-xl overflow-hidden shadow-card">
+      <div className="bg-card rounded-[10px] overflow-hidden shadow-card">
         <img
           src={authorImg}
           alt="Vrajesh Das"
           className="w-full h-48 object-cover"
         />
         <div className="p-6">
-          <h3 className="font-heading text-xl font-bold text-foreground mb-2">Vrajesh Das</h3>
+          <h3 className="font-heading text-lg font-medium text-gold mb-2">Vrajesh Das</h3>
           <p className="font-body text-sm text-muted-foreground leading-relaxed mb-4">
             Spiritual teacher with decades of experience in meditation, mindfulness, and personal growth — dedicated to helping others awaken their true potential.
           </p>
           <Link
             to="/blog"
-            className="inline-block w-full text-center bg-foreground text-background font-body text-sm font-medium py-2.5 rounded-lg hover:opacity-90 transition-opacity"
+            className="flex w-full items-center justify-center min-h-11 rounded-full bg-secondary px-6 py-2 font-body text-[15px] text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
           >
             View All Posts
           </Link>

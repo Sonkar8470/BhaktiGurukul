@@ -1,43 +1,35 @@
-import { lazy, Suspense } from "react";
 import SiteHeader from "@/components/SiteHeader";
-import HeroSection from "@/components/HeroSection";
-import FeaturesSection from "@/components/FeaturesSection";
+import SiteFooter from "@/components/SiteFooter";
+import HomeHero from "@/components/home/HomeHero";
+import HomeIntro from "@/components/home/HomeIntro";
+import HomeTopics from "@/components/home/HomeTopics";
+import HomeStats from "@/components/home/HomeStats";
+import HomePrograms from "@/components/home/HomePrograms";
+import HomeWhy from "@/components/home/HomeWhy";
+import HomeCourses from "@/components/home/HomeCourses";
+import HomeStore from "@/components/home/HomeStore";
+import HomeLatest from "@/components/home/HomeLatest";
+import HomeVerses from "@/components/home/HomeVerses";
 
-const EventsSection = lazy(() => import("@/components/EventsSection"));
-const CoursesSection = lazy(() => import("@/components/CoursesSection"));
-const VideoSection = lazy(() => import("@/components/VideoSection"));
-const BlogSection = lazy(() => import("@/components/BlogSection"));
-const CommunitySection = lazy(() => import("@/components/CommunitySection"));
-const SiteFooter = lazy(() => import("@/components/SiteFooter"));
-
-const SectionLoader = () => <div className="py-12" aria-hidden="true" />;
-
-const Index = () => {
-  return (
-    <div className="min-h-screen">
-      <SiteHeader />
-      <HeroSection />
-      <FeaturesSection />
-      <Suspense fallback={<SectionLoader />}>
-        <EventsSection />
-      </Suspense>
-      <Suspense fallback={<SectionLoader />}>
-        <CoursesSection />
-      </Suspense>
-      <Suspense fallback={<SectionLoader />}>
-        <VideoSection />
-      </Suspense>
-      <Suspense fallback={<SectionLoader />}>
-        <BlogSection />
-      </Suspense>
-      <Suspense fallback={<SectionLoader />}>
-        <CommunitySection />
-      </Suspense>
-      <Suspense fallback={<SectionLoader />}>
-        <SiteFooter />
-      </Suspense>
-    </div>
-  );
-};
+const Index = () => (
+  <div className="min-h-screen bg-background">
+    <SiteHeader />
+    <main>
+      <HomeHero />
+      <HomeIntro />
+      <HomeTopics />
+      <HomeStats />
+      <HomePrograms />
+      <HomeWhy />
+      <HomeCourses />
+      <HomeStore />
+      <div className="bg-grid">
+        <HomeLatest />
+        <HomeVerses />
+      </div>
+    </main>
+    <SiteFooter />
+  </div>
+);
 
 export default Index;

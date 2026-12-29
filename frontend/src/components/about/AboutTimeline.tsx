@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import SectionTitle from "@/components/site/SectionTitle";
 
 const milestones = [
   { year: "2001", title: "The Beginning", desc: "Dedicated years to exploring spiritual traditions and commenced teaching." },
@@ -7,71 +7,30 @@ const milestones = [
   { year: "2020", title: "Online Platform Launched", desc: "Brought timeless wisdom online, reaching students across every continent." },
 ];
 
-const AboutTimeline = () => {
-  return (
-    <section className="py-20 bg-card">
-      <div className="container mx-auto px-4 lg:px-8">
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="font-heading text-3xl md:text-4xl font-bold text-center text-foreground mb-14"
+const AboutTimeline = () => (
+  <section className="bg-surface px-5 py-[50px]">
+    <SectionTitle className="text-foreground/75">Our Journey</SectionTitle>
+    <ol className="relative mx-auto mt-10 grid max-w-[1200px] gap-6 pl-8 md:grid-cols-4 md:pl-0 md:pt-10">
+      <div
+        className="absolute bottom-0 left-[9px] top-0 w-0.5 bg-saffron/40 md:bottom-auto md:left-0 md:right-0 md:top-[9px] md:h-0.5 md:w-auto"
+        aria-hidden="true"
+      />
+      {milestones.map((m) => (
+        <li
+          key={m.year}
+          className="relative rounded-[10px] border border-b-4 border-saffron/35 bg-card p-5 text-left md:text-center"
         >
-          Our Journey
-        </motion.h2>
-
-        {/* Desktop horizontal */}
-        <div className="hidden md:block max-w-4xl mx-auto">
-          <div className="relative">
-            <div className="absolute top-6 left-0 right-0 h-px bg-primary/30" />
-            <div className="grid grid-cols-4 gap-4">
-              {milestones.map((m, i) => (
-                <motion.div
-                  key={m.year}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.15 }}
-                  className="text-center pt-10 relative"
-                >
-                  <div className="absolute top-[18px] left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-primary border-2 border-primary-foreground" />
-                  <span className="font-heading text-2xl font-bold text-primary">{m.year}</span>
-                  <h3 className="font-heading text-lg font-semibold text-foreground mt-2 mb-1">{m.title}</h3>
-                  <p className="font-body text-xs text-muted-foreground leading-relaxed">{m.desc}</p>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile vertical */}
-        <div className="md:hidden space-y-8 relative pl-8">
-          <div className="absolute top-0 bottom-0 left-3 w-px bg-primary/30" />
-          {milestones.map((m, i) => (
-            <motion.div
-              key={m.year}
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-              className="relative"
-            >
-              <div className="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-primary border-2 border-primary-foreground" />
-              <span className="font-heading text-xl font-bold text-primary">{m.year}</span>
-              <h3 className="font-heading text-base font-semibold text-foreground mt-1">{m.title}</h3>
-              <p className="font-body text-sm text-muted-foreground">{m.desc}</p>
-            </motion.div>
-          ))}
-        </div>
-
-        <div className="flex items-center justify-center gap-2 mt-14">
-          <span className="w-8 h-px bg-primary/40" />
-          <span className="text-primary text-lg">◆</span>
-          <span className="w-8 h-px bg-primary/40" />
-        </div>
-      </div>
-    </section>
-  );
-};
+          <span
+            className="absolute -left-8 top-7 h-5 w-5 rounded-full border-4 border-surface bg-saffron md:-top-10 md:left-1/2 md:-translate-x-1/2"
+            aria-hidden="true"
+          />
+          <span className="font-heading text-[26px] font-medium leading-tight text-gold">{m.year}</span>
+          <h3 className="mt-1 font-heading text-base font-medium text-foreground/85">{m.title}</h3>
+          <p className="mt-2 font-body text-[13px] leading-relaxed text-muted-foreground">{m.desc}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+);
 
 export default AboutTimeline;

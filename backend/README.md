@@ -42,13 +42,15 @@ curl -X POST http://localhost:3000/admin/users/super_admin \
 | Teachings | `GET /teachings`, `/teachings/:id`, `/teachings/by-slug/:slug` | `/admin/teachings` |
 | Blogs | `GET /blogs`, `/blogs/:slug` | `/admin/blogs` |
 | Enrolments | `POST /enrolments/requests` | `/admin/enrolments/requests` |
+| Products | `GET /products`, `/products/:id`, `/products/by-slug/:slug` | `/admin/products` |
+| Orders | `POST /orders` | `/admin/orders` |
 | Contact | `POST /contact/submissions` | `/admin/contact/submissions` |
 | Settings | `GET /settings/public` | `/admin/settings` (super admin) |
 | Media | files under `/uploads` | `/admin/media` |
 | Lessons | `GET /learning/standards`, `/learning/standards/:number`, `/learning/lessons/:id` (demo lessons only) | `/admin/learning/...` |
 | Dashboard | - | `/admin/dashboard/summary`, `/admin/dashboard/activity` |
 
-Editors can manage content. Only admins can see enrolments and contact messages.
+Editors can manage content. Only admins can see enrolments, orders and contact messages.
 
 Lessons follow Standard -> Subject -> Chapter -> Lesson -> items. Visitors see the list of published lessons, but only demo lessons (`is_preview`) can be opened.
 

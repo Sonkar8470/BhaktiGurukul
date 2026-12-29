@@ -33,12 +33,13 @@ const BlogFilters = ({
   ];
 
   return (
-    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 py-8 border-b border-border/50">
+    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 py-8 border-b border-border">
       <div className="relative">
         <select
+          aria-label="Category"
           value={category}
           onChange={(e) => onCategoryChange(e.target.value)}
-          className="appearance-none font-body text-sm bg-card border border-border rounded-lg py-2.5 pl-4 pr-10 text-foreground cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/40"
+          className="appearance-none font-body text-sm bg-card border border-saffron rounded-[5px] py-2.5 pl-4 pr-10 text-foreground cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/40"
         >
           {categories.map((cat) => (
             <option key={cat.value} value={cat.value}>{cat.label}</option>
@@ -49,9 +50,10 @@ const BlogFilters = ({
 
       <div className="relative">
         <select
+          aria-label="Sort posts"
           value={sortBy}
           onChange={(e) => onSortByChange(e.target.value)}
-          className="appearance-none font-body text-sm bg-card border border-border rounded-lg py-2.5 pl-4 pr-10 text-foreground cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/40"
+          className="appearance-none font-body text-sm bg-card border border-saffron rounded-[5px] py-2.5 pl-4 pr-10 text-foreground cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/40"
         >
           {sortOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>{opt.label}</option>

@@ -71,10 +71,10 @@ const Teachings = () => {
               key={tab}
               type="button"
               onClick={() => setActive(tab)}
-              className={`font-body text-sm font-medium px-5 py-2 rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 ${
+              className={`font-body text-sm font-medium px-5 min-h-11 rounded-[5px] border transition-colors whitespace-nowrap shrink-0 ${
                 active === tab
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-saffron bg-card text-primary hover:bg-secondary"
               }`}
             >
               {tab}
@@ -89,13 +89,13 @@ const Teachings = () => {
           <p className="text-center py-16 text-muted-foreground font-body text-sm">Loading…</p>
         ) : (
           <div>
-            <h3 className="font-heading text-2xl font-bold text-foreground mb-6 flex items-center gap-2">
+            <h2 className="font-heading text-2xl font-medium text-gold mb-6 flex items-center gap-2">
               {(() => {
                 const I = tabIcon(active);
                 return <I className="w-6 h-6 text-primary" />;
               })()}
               Latest {active}
-            </h3>
+            </h2>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {filtered.length === 0 ? (
                 <p className="text-muted-foreground font-body text-sm col-span-full py-10 text-center">
@@ -124,7 +124,7 @@ const Teachings = () => {
                       transition={{ duration: 0.5, delay: i * 0.05 }}
                       className="group cursor-pointer text-left border-0 bg-transparent p-0 w-full"
                     >
-                      <div className="relative rounded-xl overflow-hidden shadow-card mb-3">
+                      <div className="relative rounded-2xl overflow-hidden shadow-card mb-3">
                         <img
                           src={thumb}
                           alt={t.title}
@@ -155,17 +155,10 @@ const Teachings = () => {
             </div>
           </div>
         )}
-
-        <div className="flex items-center justify-center gap-2 my-12">
-          <span className="w-2 h-2 rounded-full bg-primary/30" />
-          <span className="w-2 h-2 rounded-full bg-primary/50" />
-          <span className="w-2 h-2 rounded-full bg-primary/30" />
-        </div>
-
-        <TeachingsFeatured />
-        <TeachingsCTA />
       </div>
 
+      <TeachingsFeatured teachings={items} />
+      <TeachingsCTA />
       <SiteFooter />
     </div>
   );

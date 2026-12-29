@@ -1,5 +1,10 @@
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
+import PageHero from "@/components/site/PageHero";
+import PillLink from "@/components/site/PillLink";
+import heroBg from "@/assets/blog-mountain-contemplation.jpg";
 
 const NotFound = () => {
   const location = useLocation();
@@ -9,14 +14,14 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">Oops! Page not found</p>
-        <a href="/" className="text-primary underline hover:text-primary/90">
-          Return to Home
-        </a>
-      </div>
+    <div className="min-h-screen bg-background">
+      <SiteHeader />
+      <main>
+        <PageHero title="Page Not Found" tagline="This path does not lead anywhere yet" image={heroBg}>
+          <PillLink to="/">Return Home</PillLink>
+        </PageHero>
+      </main>
+      <SiteFooter />
     </div>
   );
 };

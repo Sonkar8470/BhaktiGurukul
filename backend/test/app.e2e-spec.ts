@@ -204,6 +204,8 @@ describe('Bhakti Gurukul API', () => {
       'media',
       'settings',
       'enrolments/requests',
+      'products',
+      'orders',
       'contact/submissions',
       'dashboard/summary',
       'dashboard/activity',
@@ -226,6 +228,8 @@ describe('Bhakti Gurukul API', () => {
       await get('/admin/courses').expect(200);
       await get('/admin/contact/submissions').expect(403);
       await get('/admin/enrolments/requests').expect(403);
+      await get('/admin/products').expect(200);
+      await get('/admin/orders').expect(403);
       await get('/admin/settings').expect(403);
       await db.query(`UPDATE admin_users SET role = 'SUPER_ADMIN'`);
     });
@@ -326,6 +330,119 @@ describe('Bhakti Gurukul API', () => {
       await asAdmin('delete', `/admin/courses/${id}`).expect(404);
       await asAdmin('patch', `/admin/courses/${id}/restore`).expect(200);
       await send('get', `/courses/${id}`).expect(200);
+    });
+  });
+
+  describe('shop', () => {
+    const product = {
+      title: 'Bhagavad Gita',
+      description: 'Hardcover',
+      category: 'Scriptures',
+      price_inr: 499.1,
+    };
+    const buyer = {
+      name: 'Asha',
+      email: 'Asha@Example.com',
+      phone: '+91 98765 43210',
+      address: 'Ulhasnagar',
+    };
+    let book = '';
+    let candle = '';
+    const order = (
+      items: { product_id: string; quantity: number }[],
+      expected_total_inr: number,
+      body: object = {},
+    ) =>
+      send('post', '/orders').send({
+        ...buyer,
+        items,
+        expected_total_inr,
+        ...body,
+      });
+
+    it('shows only published products, with sensible prices', async () => {
+      const add = (body: object) =>
+        asAdmin('post', '/admin/products').send({ ...product, ...body });
+      book = (await add({ status: 'published' }).expect(201)).body.id;
+      candle = (
+        await add({
+          title: 'Candle',
+          price_inr: '100',
+          old_price_inr: '150',
+          status: 'published',
+        }).expect(201)
+      ).body.id;
+      await add({ title: 'Draft' }).expect(201);
+      const list = await send('get', '/products?limit=200').expect(200);
+      expect(list.body.total).toBe(2);
+
+      await add({ price_inr: '0' }).expect(400);
+      await add({ price_inr: '0.00' }).expect(400);
+      await add({ old_price_inr: '400' }).expect(400);
+      const edit = (body: object) =>
+        asAdmin('put', `/admin/products/${candle}`).send(body);
+      await edit({ price_inr: '150' }).expect(400);
+      await edit({ old_price_inr: null }).expect(200);
+    });
+
+    it('takes an order at the price in the database', async () => {
+      const items = [
+        { product_id: book, quantity: 3 },
+        { product_id: candle, quantity: 1 },
+      ];
+      const res = await order(items, 1597.3).expect(201);
+      expect(res.body).toMatchObject({
+        order_number: 1001,
+        total_inr: '1597.30',
+        status: 'pending',
+      });
+      expect(res.body).not.toHaveProperty('admin_notes');
+
+      const summary = await asAdmin('get', '/admin/dashboard/summary');
+      expect(summary.body.orders.pending).toBe(1);
+
+      await order(items, 1).expect(409); // the visitor saw another price
+      await order(items, 1597.3, { total_inr: '1' }).expect(400);
+    });
+
+    it('refuses bad orders', async () => {
+      const one = { product_id: book, quantity: 1 };
+      await order([], 0).expect(400);
+      await order([{ ...one, quantity: 0 }], 0).expect(400);
+      await order([{ ...one, quantity: 21 }], 10481.1).expect(400);
+      await order([one, one], 998.2).expect(400);
+      await order([one], 499.1, { phone: '' }).expect(400);
+      await order([one], 499.1, { address: ' ' }).expect(400);
+      const items = [null] as unknown as (typeof one)[];
+      await order(items, 0).expect(400);
+      await asAdmin('delete', `/admin/products/${candle}`).expect(200);
+      await order([{ product_id: candle, quantity: 1 }], 100).expect(409);
+    });
+
+    it('keeps old orders as they were and lets the admin update them', async () => {
+      await asAdmin('put', `/admin/products/${book}`)
+        .send({ title: 'Gita', price_inr: '900' })
+        .expect(200);
+      await asAdmin('post', '/admin/products').send(product).expect(201);
+      const list = await asAdmin('get', '/admin/orders?status=pending');
+      expect(list.body.total).toBe(1);
+      const saved = list.body.items[0];
+      expect(saved.email).toBe('asha@example.com');
+      expect(saved.items).toMatchObject([
+        { title: 'Bhagavad Gita', price_inr: '499.10', quantity: 3 },
+        { title: 'Candle', price_inr: '100.00', quantity: 1 },
+      ]);
+
+      const patch = (body: object) =>
+        asAdmin('patch', `/admin/orders/${saved.id}`).send(body);
+      const updated = await patch({ status: 'shipped', admin_notes: 'Sent' });
+      expect(updated.body).toMatchObject({
+        status: 'shipped',
+        admin_notes: 'Sent',
+      });
+      expect(updated.body.items).toHaveLength(2);
+      await patch({ status: 'lost' }).expect(400);
+      await patch({ total_inr: '1' }).expect(400);
     });
   });
 
@@ -476,6 +593,8 @@ describe('Bhakti Gurukul API', () => {
       courses: { total: 2, published: 1 },
       events: { total: 2, published: 1 },
       teachings: { total: 1, published: 1 },
+      products: { total: 3, published: 1 },
+      orders: { pending: 0 },
       contact: { unread: 0 },
       media: { total: 0 },
     });

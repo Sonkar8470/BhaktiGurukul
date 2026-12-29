@@ -4,55 +4,61 @@
 
 @layer base {
   :root {
-    --background: 38 33% 96%;
-    --foreground: 28 15% 18%;
+    --background: 0 0% 100%;
+    --foreground: 210 11% 15%;
 
-    --card: 36 30% 94%;
-    --card-foreground: 28 15% 18%;
+    --card: 0 0% 100%;
+    --card-foreground: 210 11% 15%;
 
-    --popover: 38 33% 96%;
-    --popover-foreground: 28 15% 18%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 11% 15%;
 
-    --primary: 36 55% 42%;
-    --primary-foreground: 38 33% 96%;
+    --primary: 25 100% 39%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 38 25% 88%;
-    --secondary-foreground: 28 15% 18%;
+    --secondary: 33 100% 95%;
+    --secondary-foreground: 25 60% 22%;
 
-    --muted: 36 18% 90%;
-    --muted-foreground: 28 10% 45%;
+    --muted: 210 17% 96%;
+    --muted-foreground: 0 0% 40%;
 
-    --accent: 120 18% 38%;
-    --accent-foreground: 38 33% 96%;
+    --accent: 25 100% 39%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 36 22% 84%;
-    --input: 36 22% 84%;
-    --ring: 36 55% 42%;
+    --border: 33 60% 88%;
+    --input: 33 40% 80%;
+    --ring: 28 100% 45%;
 
     --radius: 0.75rem;
 
-    --gold: 36 55% 42%;
-    --gold-light: 40 50% 72%;
-    --gold-glow: 38 60% 55%;
-    --saffron: 25 85% 50%;
-    --cream: 38 33% 96%;
+    --gold: 28 100% 45%;
+    --gold-light: 36 100% 72%;
+    --gold-glow: 32 100% 50%;
+    --saffron: 32 100% 50%;
+    --cream: 60 100% 98%;
     --sage: 120 18% 38%;
     --sage-light: 120 14% 72%;
-    --warm-brown: 28 15% 18%;
+    --warm-brown: 211 70% 12%;
 
-    --font-heading: 'Cormorant Garamond', serif;
-    --font-body: 'Lato', sans-serif;
+    /* Site chrome and section backgrounds */
+    --ivory: 60 100% 98%;
+    --surface: 210 17% 98%;
+    --navy: 211 70% 16%;
+    --navy-deep: 211 85% 9%;
 
-    --shadow-soft: 0 4px 20px -4px hsl(36 55% 42% / 0.12);
-    --shadow-card: 0 8px 30px -8px hsl(36 55% 42% / 0.15);
-    --shadow-elevated: 0 16px 50px -12px hsl(36 55% 42% / 0.2);
+    --font-heading: 'Poppins', sans-serif;
+    --font-body: 'Poppins', sans-serif;
 
-    --gradient-gold: linear-gradient(135deg, hsl(36, 55%, 42%), hsl(38, 60%, 55%));
-    --gradient-warm: linear-gradient(180deg, hsl(38, 33%, 96%), hsl(36, 30%, 90%));
-    --gradient-hero: linear-gradient(180deg, hsl(36, 30%, 20% / 0.3) 0%, hsl(36, 30%, 20% / 0.1) 50%, hsl(36, 30%, 20% / 0.4) 100%);
+    --shadow-soft: 0 2px 10px hsl(0 0% 0% / 0.06);
+    --shadow-card: 0 4px 14px hsl(0 0% 0% / 0.1);
+    --shadow-elevated: 0 10px 30px hsl(0 0% 0% / 0.14);
+
+    --gradient-gold: linear-gradient(135deg, hsl(25 100% 39%), hsl(27 100% 42%));
+    --gradient-warm: linear-gradient(135deg, hsl(48 56% 91%), hsl(46 46% 87%));
+    --gradient-hero: linear-gradient(180deg, hsl(211 70% 12% / 0.7), hsl(211 70% 12% / 0.5));
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -74,8 +80,8 @@
     --popover: 28 12% 14%;
     --popover-foreground: 38 30% 90%;
 
-    --primary: 38 55% 50%;
-    --primary-foreground: 28 12% 10%;
+    --primary: 32 100% 56%;
+    --primary-foreground: 25 60% 8%;
 
     --secondary: 28 10% 20%;
     --secondary-foreground: 38 30% 90%;
@@ -83,31 +89,36 @@
     --muted: 28 8% 22%;
     --muted-foreground: 38 15% 60%;
 
-    --accent: 120 18% 34%;
-    --accent-foreground: 38 30% 90%;
+    --accent: 32 100% 56%;
+    --accent-foreground: 25 60% 8%;
 
     --destructive: 0 62% 50%;
     --destructive-foreground: 0 0% 98%;
 
     --border: 28 10% 22%;
     --input: 28 10% 22%;
-    --ring: 38 55% 50%;
+    --ring: 32 100% 56%;
 
-    --gold: 38 55% 50%;
-    --gold-light: 40 45% 55%;
-    --gold-glow: 38 60% 58%;
-    --saffron: 25 80% 52%;
+    --gold: 32 100% 56%;
+    --gold-light: 36 100% 72%;
+    --gold-glow: 32 100% 60%;
+    --saffron: 32 100% 56%;
     --cream: 38 30% 90%;
     --sage: 120 18% 40%;
     --sage-light: 120 12% 50%;
-    --warm-brown: 28 15% 18%;
+    --warm-brown: 211 70% 12%;
+
+    --ivory: 28 12% 10%;
+    --surface: 28 12% 10%;
+    --navy: 211 60% 14%;
+    --navy-deep: 211 80% 7%;
 
     --shadow-soft: 0 4px 20px -4px hsl(0 0% 0% / 0.3);
     --shadow-card: 0 8px 30px -8px hsl(0 0% 0% / 0.4);
     --shadow-elevated: 0 16px 50px -12px hsl(0 0% 0% / 0.5);
 
-    --gradient-gold: linear-gradient(135deg, hsl(38, 55%, 50%), hsl(40, 60%, 58%));
-    --gradient-warm: linear-gradient(180deg, hsl(28, 12%, 12%), hsl(28, 12%, 16%));
+    --gradient-gold: linear-gradient(135deg, hsl(32 100% 56%), hsl(36 100% 62%));
+    --gradient-warm: linear-gradient(135deg, hsl(30 14% 15%), hsl(30 16% 18%));
     --gradient-hero: linear-gradient(180deg, hsl(0, 0%, 0% / 0.5) 0%, hsl(0, 0%, 0% / 0.2) 50%, hsl(0, 0%, 0% / 0.6) 100%);
 
     --sidebar-background: 28 12% 14%;
@@ -131,8 +142,9 @@
     font-family: var(--font-body);
   }
 
+  /* "clip" instead of "hidden", which would stop the sticky header from sticking. */
   html, body {
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100vw;
   }
 
@@ -187,5 +199,85 @@
 
   .shadow-elevated {
     box-shadow: var(--shadow-elevated);
+  }
+
+  .bg-gradient-warm {
+    background: var(--gradient-warm);
+  }
+
+  .bg-stripes {
+    background-image: repeating-linear-gradient(45deg, hsl(var(--foreground) / 0.09) 0 1.5px, transparent 1.5px 14px);
+  }
+
+  .bg-grid {
+    background-image:
+      linear-gradient(hsl(var(--saffron) / 0.2) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--saffron) / 0.1) 1px, transparent 1px);
+    background-size: 92px 92px;
+  }
+
+  .bg-lattice {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='146' fill='none' stroke='white' stroke-opacity='.07' stroke-width='1.5'%3E%3Cpath d='M42 1 83 25v48L42 97 1 73V25zM42 97v48M1 73-41 97M83 73l42 24M42 1v48m0 0L1 25m41 24 41-24'/%3E%3C/svg%3E");
+  }
+
+  .marquee {
+    animation: marquee 45s linear infinite;
+  }
+  .marquee-reverse {
+    animation-direction: reverse;
+  }
+  .marquee-group:hover .marquee,
+  .marquee-group:focus-within .marquee {
+    animation-play-state: paused;
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      animation: none;
+    }
+    .marquee-group {
+      overflow-x: auto;
+    }
+  }
+}
+
+/* Article text written in the blog editor. */
+@layer components {
+  .prose-custom {
+    @apply font-body text-base leading-relaxed;
+  }
+  .prose-custom :is(p, ul, ol, blockquote, img, pre, table) {
+    @apply mb-5;
+  }
+  .prose-custom :is(h1, h2, h3, h4) {
+    @apply mb-3 mt-8 font-medium leading-snug text-gold;
+  }
+  .prose-custom :is(h1, h2) {
+    @apply text-2xl;
+  }
+  .prose-custom h3 {
+    @apply text-xl;
+  }
+  .prose-custom h4 {
+    @apply text-lg;
+  }
+  .prose-custom ul {
+    @apply list-disc pl-6;
+  }
+  .prose-custom ol {
+    @apply list-decimal pl-6;
+  }
+  .prose-custom a {
+    @apply text-primary underline underline-offset-2;
+  }
+  .prose-custom blockquote {
+    @apply border-l-2 border-saffron/60 pl-4 italic text-muted-foreground;
+  }
+  .prose-custom img {
+    @apply h-auto max-w-full rounded-[10px];
   }
 }

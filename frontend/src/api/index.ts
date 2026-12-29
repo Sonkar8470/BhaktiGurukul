@@ -13,6 +13,9 @@ export { teachingsPublicApi, teachingsAdminApi } from "./services/teachings.api"
 export type { SaveTeachingPayload } from "./services/teachings.api";
 export { contactPublicApi, contactAdminApi } from "./services/contact.api";
 export { enrolmentsPublicApi, enrolmentsAdminApi } from "./services/enrolments.api";
+export { productsPublicApi, productsAdminApi } from "./services/products.api";
+export type { SaveProductPayload } from "./services/products.api";
+export { ordersPublicApi, ordersAdminApi } from "./services/orders.api";
 export { dashboardAdminApi } from "./services/dashboard.api";
 export { settingsPublicApi, settingsAdminApi } from "./services/settings.api";
 export { mediaPublicApi, mediaAdminApi } from "./services/media.api";
@@ -26,6 +29,10 @@ export type {
   ContactSubmissionDto,
   EnrolmentRequestDto,
   EnrolmentStatusApi,
+  ProductDto,
+  OrderDto,
+  OrderReceiptDto,
+  OrderStatusApi,
 } from "./types/models";
 export { learningAdminApi } from "./services/learning.api";
 export type { SaveNodePayload, SaveLessonItemPayload } from "./services/learning.api";

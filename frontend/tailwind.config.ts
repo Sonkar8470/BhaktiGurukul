@@ -18,8 +18,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        heading: ['Cormorant Garamond', 'serif'],
-        body: ['Lato', 'sans-serif'],
+        heading: ['Poppins', 'sans-serif'],
+        body: ['Poppins', 'sans-serif'],
+        display: ['Cormorant Garamond', 'serif'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -61,6 +62,12 @@ export default {
           glow: "hsl(var(--gold-glow))",
         },
         saffron: "hsl(var(--saffron))",
+        ivory: "hsl(var(--ivory))",
+        surface: "hsl(var(--surface))",
+        navy: {
+          DEFAULT: "hsl(var(--navy))",
+          deep: "hsl(var(--navy-deep))",
+        },
         cream: "hsl(var(--cream))",
         sage: {
           DEFAULT: "hsl(var(--sage))",

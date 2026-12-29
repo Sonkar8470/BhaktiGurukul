@@ -44,7 +44,7 @@ const BlogGrid = ({ posts }: BlogGridProps) => {
               whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.55, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="bg-card rounded-xl overflow-hidden shadow-card hover:shadow-elevated transition-[box-shadow] duration-300 group"
+              className="bg-card rounded-[10px] overflow-hidden shadow-card hover:shadow-elevated transition-[box-shadow] duration-300 group"
             >
               <div className="h-52 overflow-hidden">
                 <img
@@ -54,7 +54,7 @@ const BlogGrid = ({ posts }: BlogGridProps) => {
                 />
               </div>
               <div className="p-6">
-                <h3 className="font-heading text-lg font-bold text-foreground leading-snug mb-1">
+                <h3 className="font-heading text-lg font-medium text-foreground leading-snug mb-1">
                   {post.title}
                 </h3>
                 <span className="font-body text-xs text-muted-foreground">
@@ -65,7 +65,7 @@ const BlogGrid = ({ posts }: BlogGridProps) => {
                 </p>
                 <Link
                   to={`/blog/${post.slug}`}
-                  className="font-body text-sm font-semibold bg-primary text-primary-foreground px-5 py-2 rounded-lg hover:bg-primary/85 active:scale-[0.97] transition-all duration-150 inline-block"
+                  className="min-h-11 rounded-full bg-secondary px-6 py-2 font-body text-[15px] text-primary transition-colors hover:bg-primary hover:text-primary-foreground inline-flex items-center"
                 >
                   Read More
                 </Link>

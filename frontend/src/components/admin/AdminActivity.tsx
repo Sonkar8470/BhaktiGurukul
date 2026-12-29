@@ -1,10 +1,11 @@
-import { FileText, GraduationCap, Calendar, ExternalLink } from "lucide-react";
+import { FileText, GraduationCap, ShoppingBag, Calendar, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { dashboardAdminApi } from "@/api/index";
 import { useQuery } from "@tanstack/react-query";
 
 function resourceIcon(kind: string) {
   if (kind.includes("course")) return GraduationCap;
+  if (kind === "product" || kind === "order") return ShoppingBag;
   if (kind.includes("event")) return Calendar;
   return FileText;
 }

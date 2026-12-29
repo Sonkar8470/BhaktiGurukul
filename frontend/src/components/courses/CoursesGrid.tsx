@@ -36,7 +36,7 @@ const CoursesGrid = ({ courses }: CoursesGridProps) => {
                 whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.55, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
-                className="bg-card rounded-xl overflow-hidden shadow-card hover:shadow-elevated transition-[box-shadow] duration-300 group"
+                className="bg-card rounded-[10px] overflow-hidden shadow-card hover:shadow-elevated transition-[box-shadow] duration-300 group"
               >
                 <div className="h-40 overflow-hidden">
                   <img
@@ -46,7 +46,7 @@ const CoursesGrid = ({ courses }: CoursesGridProps) => {
                   />
                 </div>
                 <div className="p-5">
-                  <h4 className="font-heading text-base font-bold text-foreground leading-snug mb-0.5">{course.title}</h4>
+                  <h4 className="font-heading text-base font-medium text-foreground leading-snug mb-0.5">{course.title}</h4>
                   <span className="font-body text-xs text-muted-foreground">{course.duration}</span>
                   <p className="font-body text-sm text-muted-foreground leading-relaxed mt-2 mb-4 line-clamp-2">
                     {course.description}
@@ -54,7 +54,7 @@ const CoursesGrid = ({ courses }: CoursesGridProps) => {
                   <button
                     type="button"
                     onClick={() => setEnroll({ title: course.title, duration: course.duration, slug: course.slug })}
-                    className="bg-accent text-accent-foreground font-body text-sm font-semibold px-5 py-2 rounded-lg hover:bg-accent/85 active:scale-[0.97] transition-all duration-150"
+                    className="min-h-11 rounded-full bg-secondary px-6 py-2 font-body text-[15px] text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
                   >
                     Enroll Now
                   </button>

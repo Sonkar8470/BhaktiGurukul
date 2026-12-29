@@ -15,6 +15,7 @@ const PAGE_SIZE = 8;
 const Courses = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [activeCategory, setActiveCategory] = useState("all");
+  const [sortBy, setSortBy] = useState("popular");
 
   const { data, isPending, isError } = useQuery({
     queryKey: ["courses", "public"],
@@ -29,9 +30,13 @@ const Courses = () => {
   );
 
   const filtered = useMemo(() => {
-    if (activeCategory === "all") return courses;
-    return courses.filter((c) => c.category.toLowerCase() === activeCategory);
-  }, [courses, activeCategory]);
+    const list = courses.filter((c) => activeCategory === "all" || c.category.toLowerCase() === activeCategory);
+    return list.sort((a, b) =>
+      sortBy === "newest"
+        ? new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        : b.student_count - a.student_count,
+    );
+  }, [courses, activeCategory, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const paged = useMemo(() => {
@@ -59,9 +64,19 @@ const Courses = () => {
                 setActiveCategory(v);
                 setCurrentPage(1);
               }}
+              sortBy={sortBy}
+              onSortByChange={(v) => {
+                setSortBy(v);
+                setCurrentPage(1);
+              }}
               extraCategories={categories.filter((c) => c !== "all")}
             />
             <CoursesFeatured courses={courses} />
+            {!isError && paged.length === 0 && (
+              <p className="py-16 text-center font-body text-[15px] text-muted-foreground">
+                No courses here yet. Please check back soon.
+              </p>
+            )}
             <CoursesGrid courses={paged} />
             <BlogPagination
               currentPage={Math.min(currentPage, totalPages)}

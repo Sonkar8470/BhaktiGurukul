@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { z } from "zod";
-import { motion } from "framer-motion";
 import { Send } from "lucide-react";
+import SectionTitle from "@/components/site/SectionTitle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -41,7 +41,7 @@ const ContactForm = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const result = contactSchema.safeParse(form);
+    const result = contactSchema.safeParse({ name: "", email: "", subject: "", message: "", ...form });
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
       result.error.errors.forEach((err) => {
@@ -74,53 +74,41 @@ const ContactForm = () => {
   };
 
   return (
-    <section className="py-20 bg-secondary/30">
-      <div className="container mx-auto px-4 lg:px-8">
-        <div className="max-w-5xl mx-auto grid lg:grid-cols-5 gap-12">
-          {/* Left text */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="lg:col-span-2 flex flex-col justify-center"
-          >
-            <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground mb-4">
-              Send Us a Message
-            </h2>
-            <p className="font-body text-muted-foreground leading-relaxed mb-6">
-              Whether you have a question about our courses, events, or spiritual teachings — we're here to help. Fill
-              out the form and our team will respond within 24 hours.
-            </p>
-            <div className="w-16 h-1 rounded-full bg-primary" />
-          </motion.div>
-
-          {/* Form */}
-          <motion.form
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
+    <section className="bg-surface px-5 py-[50px]">
+      <div>
+        <SectionTitle className="text-foreground/75">Send Us a Message</SectionTitle>
+        <p className="mx-auto mb-8 mt-4 max-w-[720px] text-center font-body text-[15px] font-light leading-relaxed text-muted-foreground">
+          Whether you have a question about our courses, events, or spiritual teachings, we&apos;re here to help. Fill out
+          the form and our team will respond within 24 hours.
+        </p>
+        <div className="relative mx-auto max-w-[843px]">
+          <div className="absolute -right-4 -top-5 h-[78px] w-[78px] rounded-full bg-saffron/15" aria-hidden="true" />
+          <form
             onSubmit={handleSubmit}
-            className="lg:col-span-3 bg-card rounded-2xl border border-border p-8 shadow-card space-y-5"
+            noValidate
+            className="relative space-y-5 rounded-xl border border-border bg-card p-5 sm:p-8"
           >
             <div className="grid sm:grid-cols-2 gap-5">
               <div className="space-y-1.5">
-                <Label className="font-body text-sm text-foreground">Full Name *</Label>
+                <Label htmlFor="contact-name" className="font-body text-sm text-foreground">Full Name *</Label>
                 <Input
+                  id="contact-name"
                   value={form.name ?? ""}
                   onChange={(e) => updateField("name", e.target.value)}
                   placeholder="Your name"
-                  className="font-body text-sm"
+                  className="font-body text-base md:text-sm"
                 />
                 {errors.name && <p className="text-xs text-destructive font-body">{errors.name}</p>}
               </div>
               <div className="space-y-1.5">
-                <Label className="font-body text-sm text-foreground">Email *</Label>
+                <Label htmlFor="contact-email" className="font-body text-sm text-foreground">Email *</Label>
                 <Input
                   type="email"
+                  id="contact-email"
                   value={form.email ?? ""}
                   onChange={(e) => updateField("email", e.target.value)}
                   placeholder="your@email.com"
-                  className="font-body text-sm"
+                  className="font-body text-base md:text-sm"
                 />
                 {errors.email && <p className="text-xs text-destructive font-body">{errors.email}</p>}
               </div>
@@ -128,19 +116,20 @@ const ContactForm = () => {
 
             <div className="grid sm:grid-cols-2 gap-5">
               <div className="space-y-1.5">
-                <Label className="font-body text-sm text-foreground">Phone (optional)</Label>
+                <Label htmlFor="contact-phone" className="font-body text-sm text-foreground">Phone (optional)</Label>
                 <Input
                   type="tel"
+                  id="contact-phone"
                   value={form.phone ?? ""}
                   onChange={(e) => updateField("phone", e.target.value)}
                   placeholder="+91 98765 43210"
-                  className="font-body text-sm"
+                  className="font-body text-base md:text-sm"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="font-body text-sm text-foreground">Subject *</Label>
+                <Label htmlFor="contact-subject" className="font-body text-sm text-foreground">Subject *</Label>
                 <Select value={form.subject ?? ""} onValueChange={(v) => updateField("subject", v)}>
-                  <SelectTrigger className="font-body text-sm">
+                  <SelectTrigger id="contact-subject" className="font-body text-sm">
                     <SelectValue placeholder="Select a topic" />
                   </SelectTrigger>
                   <SelectContent>
@@ -154,9 +143,10 @@ const ContactForm = () => {
             </div>
 
             <div className="space-y-1.5">
-              <Label className="font-body text-sm text-foreground">Message *</Label>
+              <Label htmlFor="contact-message" className="font-body text-sm text-foreground">Message *</Label>
               <Textarea
-                value={form.message ?? ""}
+                id="contact-message"
+                  value={form.message ?? ""}
                 onChange={(e) => updateField("message", e.target.value)}
                 placeholder="Tell us how we can help you…"
                 rows={5}
@@ -168,12 +158,12 @@ const ContactForm = () => {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-primary/90 font-body text-sm gap-2"
+              className="h-11 w-full gap-2 rounded-full px-8 font-body text-[15px] sm:w-auto"
             >
               <Send className="w-4 h-4" />
               {isSubmitting ? "Sending…" : "Send Message"}
             </Button>
-          </motion.form>
+          </form>
         </div>
       </div>
     </section>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
+import SectionTitle from "@/components/site/SectionTitle";
 
 const faqs = [
   {
@@ -29,21 +30,12 @@ const ContactFAQ = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section className="py-20 bg-secondary/30">
-      <div className="container mx-auto px-4 lg:px-8 max-w-3xl">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-12"
-        >
-          <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground mb-3">
-            Frequently Asked Questions
-          </h2>
-          <p className="font-body text-muted-foreground">
-            Find quick answers to common questions about our platform and services.
-          </p>
-        </motion.div>
+    <section className="bg-gradient-warm py-[50px]">
+      <div className="mx-auto max-w-[843px] px-5">
+        <SectionTitle>Frequently Asked Questions</SectionTitle>
+        <p className="mb-8 mt-4 text-center font-body text-[15px] font-light text-foreground">
+          Find quick answers to common questions about our courses and community.
+        </p>
 
         <div className="space-y-3">
           {faqs.map((faq, i) => {
@@ -55,15 +47,17 @@ const ContactFAQ = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.05 }}
-                className="bg-card rounded-xl border border-border overflow-hidden"
+                className="bg-card rounded-[10px] shadow-soft overflow-hidden"
               >
                 <button
+                  type="button"
+                  aria-expanded={isOpen}
                   onClick={() => setOpenIndex(isOpen ? null : i)}
                   className="w-full flex items-center justify-between p-5 text-left"
                 >
-                  <span className="font-heading text-base font-semibold text-foreground pr-4">{faq.q}</span>
+                  <span className="font-heading text-[15px] font-medium text-foreground pr-4">{faq.q}</span>
                   <ChevronDown
-                    className={`w-5 h-5 text-muted-foreground shrink-0 transition-transform duration-300 ${
+                    className={`w-5 h-5 text-gold shrink-0 transition-transform duration-300 ${
                       isOpen ? "rotate-180" : ""
                     }`}
                   />

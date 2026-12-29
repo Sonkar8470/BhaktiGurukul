@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { BookOpen, LayoutDashboard, FileText, GraduationCap, Calendar, Image, Inbox, Mail, Settings, LogOut, PanelLeftClose, PanelLeft } from "lucide-react";
+import { BookOpen, LayoutDashboard, FileText, GraduationCap, Calendar, Image, Inbox, Mail, Settings, ShoppingBag, Package, LogOut, PanelLeftClose, PanelLeft } from "lucide-react";
 import adminAvatar from "@/assets/admin-avatar.jpg";
 import { useSidebarState } from "./AdminSidebarContext";
 import { useInboxCounts } from "@/hooks/useInboxCounts";
@@ -24,6 +24,8 @@ const navItems = [
   { label: "Lessons", icon: BookOpen, path: "/admin/learning" },
   { label: "Courses", icon: GraduationCap, path: "/admin/courses" },
   { label: "Events", icon: Calendar, path: "/admin/events" },
+  { label: "Products", icon: ShoppingBag, path: "/admin/products" },
+  { label: "Orders", icon: Package, path: "/admin/orders" },
   { label: "Enrolments", icon: Inbox, path: "/admin/enrolments" },
   { label: "Messages", icon: Mail, path: "/admin/messages" },
   { label: "Media", icon: Image, path: "/admin/media" },
@@ -36,6 +38,7 @@ const AdminSidebar = () => {
   const inbox = useInboxCounts();
   const newItems: Record<string, number> = {
     "/admin/enrolments": inbox.enrolments,
+    "/admin/orders": inbox.orders,
     "/admin/messages": inbox.messages,
   };
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -66,11 +69,11 @@ const AdminSidebar = () => {
       {/* Logo + Toggle */}
       <div className="px-3 py-3 border-b border-border flex items-center justify-between gap-2">
         {!collapsed && (
-          <Link to="/admin" className="flex items-center gap-2 min-w-0">
-            <span className="font-heading text-[1.8rem] leading-none font-bold text-foreground truncate">
+          <Link to="/admin" className="flex flex-col gap-1 min-w-0">
+            <span className="font-heading text-lg leading-none font-bold text-foreground truncate">
               Bhaktigurukul
             </span>
-            <span className="text-sm text-muted-foreground font-body shrink-0 hidden sm:inline">
+            <span className="text-xs text-muted-foreground font-body leading-none">
               Admin
             </span>
           </Link>
@@ -93,7 +96,7 @@ const AdminSidebar = () => {
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 py-4 px-2 space-y-1">
+      <nav className="flex-1 overflow-y-auto py-4 px-2 space-y-1">
         {navItems.map((item) => {
           const isActive = location.pathname === item.path || (item.path !== "/admin" && location.pathname.startsWith(`${item.path}/`));
           const count = newItems[item.path] ?? 0;

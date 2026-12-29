@@ -11,22 +11,23 @@ Learning website for school students, with an admin panel.
 
 You need Node.js 20+ and PostgreSQL.
 
-**1. Backend** (set up the database and `.env` first, see [backend/README.md](backend/README.md))
+**First-time setup** (set up the database and `backend/.env` too, see [backend/README.md](backend/README.md))
 
 ```bash
-cd backend
-npm install
-npm run migration:run
-npm run start:dev
+npm run install:all
+npm --prefix backend run migration:run
 ```
 
-**2. Frontend**, in a second terminal
+**Start both frontend and backend together**
 
 ```bash
-cd frontend
-npm install
 npm run dev
 ```
+
+Or run them separately:
+
+- `npm run dev:backend` (runs `backend` on http://localhost:3000)
+- `npm run dev:frontend` (runs `frontend` on http://localhost:8080)
 
 ## Putting it online
 
