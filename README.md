@@ -45,11 +45,14 @@ curl -X POST http://localhost:3000/admin/users/super_admin \
 | Contact | `POST /contact/submissions` | `/admin/contact/submissions` |
 | Settings | `GET /settings/public` | `/admin/settings` (super admin) |
 | Media | files under `/uploads` | `/admin/media` |
+| Lessons | `GET /learning/standards`, `/learning/standards/:number`, `/learning/lessons/:id` (demo lessons only) | `/admin/learning/...` |
 | Dashboard | - | `/admin/dashboard/summary`, `/admin/dashboard/activity` |
 
 Editors can manage content. Only admins can see enrolments and contact messages.
 
-The tables for Standards, subjects, chapters, lessons, parents, students and consent exist, but have no API yet.
+Lessons follow Standard -> Subject -> Chapter -> Lesson -> items. Visitors see the list of published lessons, but only demo lessons (`is_preview`) can be opened.
+
+The tables for parents, students and consent exist, but have no API yet.
 
 ## Tests
 

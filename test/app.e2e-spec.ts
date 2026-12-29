@@ -207,6 +207,7 @@ describe('Bhakti Gurukul API', () => {
       'contact/submissions',
       'dashboard/summary',
       'dashboard/activity',
+      'learning/standards',
     ];
 
     it.each(adminRoutes)('/admin/%s needs a login', async (route) => {
@@ -486,11 +487,173 @@ describe('Bhakti Gurukul API', () => {
     expect(JSON.stringify(activity.body)).not.toMatch(/hash|otp/);
   });
 
-  it('database: has Standards 1-9 and lets one parent have two children', async () => {
+  describe('learning', () => {
+    const missing = '00000000-0000-4000-8000-000000000000';
+    let standardId = '';
+    const ids: Record<string, string> = {};
+
+    const node = (kind: string, body: object) =>
+      asAdmin('post', `/admin/learning/nodes/${kind}`).send(body);
+    const edit = (kind: string, body: object) =>
+      asAdmin('put', `/admin/learning/nodes/${kind}/${ids[kind]}`).send(body);
+    const addItem = (body: object) =>
+      asAdmin('post', `/admin/learning/lessons/${ids.lessons}/items`).send({
+        type: 'reading',
+        language: 'en',
+        title: 'Read',
+        body: '<p>Text</p>',
+        ...body,
+      });
+
+    beforeAll(async () => {
+      const list = await asAdmin('get', '/admin/learning/standards');
+      standardId = list.body[0].id;
+    });
+
+    it('adds Standard 10 once', async () => {
+      const add = (number: number) =>
+        asAdmin('post', '/admin/learning/standards').send({ number });
+      await add(10).expect(201);
+      await add(10).expect(409);
+      await add(13).expect(400);
+    });
+
+    it('builds subject -> chapter -> lesson', async () => {
+      let parent = standardId;
+      for (const kind of ['subjects', 'chapters', 'lessons']) {
+        const res = await node(kind, {
+          parent_id: parent,
+          title: { en: `My ${kind}`, hi: 'गीता', mr: '' },
+          description: { en: '' },
+        }).expect(201);
+        expect(res.body.title).toEqual({ en: `My ${kind}`, hi: 'गीता' });
+        expect(res.body).toMatchObject({ status: 'draft', description: null });
+        parent = ids[kind] = res.body.id;
+      }
+      const title = { en: 'x' };
+      await node('subjects', { parent_id: missing, title }).expect(404);
+      await node('chapters', { parent_id: standardId, title }).expect(404);
+      await node('other', { parent_id: standardId, title }).expect(400);
+      await node('subjects', {
+        parent_id: standardId,
+        title: { hi: 'गीता' },
+      }).expect(400);
+      await node('subjects', {
+        parent_id: standardId,
+        title,
+        is_preview: true,
+      }).expect(400);
+    });
+
+    it('checks and cleans lesson items', async () => {
+      const ok = await addItem({
+        body: '<p>Hi</p><script>x</script>',
+      }).expect(201);
+      expect(ok.body.body).toBe('<p>Hi</p>');
+      await addItem({ body: '<p>&nbsp;</p>' }).expect(400);
+      await addItem({ type: 'video', body: null }).expect(400);
+      await addItem({ type: 'video', media_url: 'javascript:x' }).expect(400);
+      await addItem({ type: 'quiz' }).expect(400);
+      await addItem({
+        type: 'video',
+        language: 'hi',
+        body: null,
+        media_url: 'https://youtu.be/abc',
+      }).expect(201);
+      const update = (body: object) =>
+        asAdmin('put', `/admin/learning/items/${ok.body.id}`).send(body);
+      await update({ title: 'New' }).expect(200);
+      await update({ body: '' }).expect(400);
+      await update({ language: 'mr' }).expect(400);
+    });
+
+    it('shows visitors only what is published, and only demo lesson content', async () => {
+      type Tree = { chapters: { lessons: { id: string }[] }[] }[];
+      const outline = async (): Promise<Tree> =>
+        (await send('get', '/learning/standards/1').expect(200)).body.subjects;
+      const open = () => send('get', `/learning/lessons/${ids.lessons}`);
+
+      await edit('lessons', { status: 'published' }).expect(200);
+      await edit('chapters', { status: 'published' }).expect(200);
+      expect(await outline()).toEqual([]);
+      await open().expect(404); // the subject is still a draft
+
+      await edit('subjects', { status: 'published' }).expect(200);
+      const subjects = await outline();
+      expect(subjects[0].chapters[0].lessons[0].id).toBe(ids.lessons);
+      expect(JSON.stringify(subjects)).not.toMatch(/youtu|<p>/);
+
+      const locked = await open().expect(403);
+      expect(JSON.stringify(locked.body)).not.toMatch(/youtu|<p>/);
+
+      await edit('lessons', { is_preview: true }).expect(200);
+      const lesson = await open().expect(200);
+      expect(lesson.body.items).toHaveLength(2);
+
+      const standard = `/admin/learning/standards/${standardId}`;
+      await asAdmin('put', standard).send({ is_active: false }).expect(200);
+      await open().expect(404);
+      await send('get', '/learning/standards/1').expect(404);
+      await asAdmin('put', standard).send({ is_active: true }).expect(200);
+    });
+
+    it('changes the order, but not from an outdated list', async () => {
+      const second = await node('lessons', {
+        parent_id: ids.chapters,
+        title: { en: 'Second' },
+      }).expect(201);
+      const order = (list: string[]) =>
+        asAdmin(
+          'put',
+          `/admin/learning/nodes/lessons/${ids.chapters}/order`,
+        ).send({ ids: list });
+      await order([second.body.id, ids.lessons]).expect(200);
+      await order([ids.lessons]).expect(409);
+      await order([ids.lessons, missing]).expect(409);
+
+      const outline = await asAdmin(
+        'get',
+        `/admin/learning/standards/${standardId}/outline`,
+      ).expect(200);
+      const lessons = outline.body.subjects[0].chapters[0].lessons as {
+        id: string;
+        languages: string[];
+      }[];
+      expect(lessons.map((l) => l.id)).toEqual([second.body.id, ids.lessons]);
+      expect(lessons[1].languages).toEqual(['en', 'hi']);
+
+      const items = (
+        await asAdmin('get', `/admin/learning/lessons/${ids.lessons}`)
+      ).body.items as { id: string; language: string }[];
+      const english = items.filter((i) => i.language === 'en').map((i) => i.id);
+      const url = `/admin/learning/lessons/${ids.lessons}/items/en/order`;
+      await asAdmin('put', url).send({ ids: english }).expect(200);
+      await asAdmin('put', url)
+        .send({ ids: items.map((i) => i.id) })
+        .expect(409);
+    });
+
+    it('deletes from the inside out', async () => {
+      const remove = (kind: string, id = ids[kind]) =>
+        asAdmin('delete', `/admin/learning/nodes/${kind}/${id}`);
+      await remove('subjects').expect(409);
+      await remove('chapters').expect(409);
+      await remove('lessons').expect(200);
+      await send('get', `/learning/lessons/${ids.lessons}`).expect(404);
+      await asAdmin('get', `/admin/learning/lessons/${ids.lessons}`).expect(
+        404,
+      );
+      await addItem({}).expect(404);
+    });
+  });
+
+  it('database: has the Standards and lets one parent have two children', async () => {
     const standards = await db.query<{ id: string; number: number }[]>(
       `SELECT id, number FROM standards ORDER BY number`,
     );
-    expect(standards.map((s) => s.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(standards.map((s) => s.number)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+    ]);
     const [parent] = await db.query<{ id: string }[]>(
       `INSERT INTO guardians (name, mobile) VALUES ('Parent', '+919000000002') RETURNING id`,
     );

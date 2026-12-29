@@ -1,7 +1,7 @@
 import sanitizeHtml from 'sanitize-html';
 
 /** The website prints this HTML as it is, so scripts and event handlers are removed. */
-export function sanitizeBlogHtml(html: string) {
+export function sanitizeRichHtml(html: string) {
   return sanitizeHtml(html, {
     allowedTags: [
       ...['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span', 'br', 'hr'],

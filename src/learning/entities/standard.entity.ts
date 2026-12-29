@@ -17,7 +17,7 @@ export class Standard {
   number!: number;
 
   @Column({ type: 'jsonb', nullable: true })
-  description!: LocalizedText | null;
+  description!: Partial<LocalizedText> | null;
 
   @Column({ type: 'boolean', default: true })
   is_active!: boolean;

@@ -5,7 +5,7 @@ import { ActivityLogService } from '../common/activity/activity-log.service';
 import { ContentService } from '../common/content/content.service';
 import { ContentStatus } from '../common/enums/content-status.enum';
 import { BlogPost } from './entities/blog-post.entity';
-import { sanitizeBlogHtml } from './sanitize-blog-html';
+import { sanitizeRichHtml } from '../common/utils/sanitize-rich-html';
 
 @Injectable()
 export class BlogsService extends ContentService<BlogPost> {
@@ -74,7 +74,7 @@ export class BlogsService extends ContentService<BlogPost> {
   private prepare(data: DeepPartial<BlogPost>) {
     const html = data.content?.html;
     if (html === undefined) return data;
-    return { ...data, content: { html: sanitizeBlogHtml(html) } };
+    return { ...data, content: { html: sanitizeRichHtml(html) } };
   }
 
   /** Publishing without a date means "now". */

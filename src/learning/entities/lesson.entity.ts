@@ -28,7 +28,7 @@ export class Lesson {
   title!: LocalizedText;
 
   @Column({ type: 'jsonb', nullable: true })
-  description!: LocalizedText | null;
+  description!: Partial<LocalizedText> | null;
 
   /** Demo lesson that visitors can open without logging in. */
   @Column({ type: 'boolean', default: false })

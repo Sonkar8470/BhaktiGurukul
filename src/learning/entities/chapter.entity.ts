@@ -28,7 +28,7 @@ export class Chapter {
   title!: LocalizedText;
 
   @Column({ type: 'jsonb', nullable: true })
-  description!: LocalizedText | null;
+  description!: Partial<LocalizedText> | null;
 
   @Column({
     type: 'enum',
