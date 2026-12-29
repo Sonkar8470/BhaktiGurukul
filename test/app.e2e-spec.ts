@@ -570,7 +570,8 @@ describe('Bhakti Gurukul API', () => {
     it('shows visitors only what is published, and only demo lesson content', async () => {
       type Tree = { chapters: { lessons: { id: string }[] }[] }[];
       const outline = async (): Promise<Tree> =>
-        (await send('get', '/learning/standards/1').expect(200)).body.subjects;
+        (await send('get', '/learning/standards/1').expect(200)).body
+          .subjects as Tree;
       const open = () => send('get', `/learning/lessons/${ids.lessons}`);
 
       await edit('lessons', { status: 'published' }).expect(200);
