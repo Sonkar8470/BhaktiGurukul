@@ -16,7 +16,9 @@ const pinRegex = /^\d{4}$/;
 const otpRegex = /^\d{6}$/;
 const changePinRegex = /^\d{4,6}$/;
 
-const AdminRouteGuard = ({ children }: { children: ReactNode }) => {
+const ADMIN_LOGIN_ENABLED = false;
+
+const AdminAuthGate = ({ children }: { children: ReactNode }) => {
   const [stage, setStage] = useState<GuardStage>("loading");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -365,6 +367,14 @@ const AdminRouteGuard = ({ children }: { children: ReactNode }) => {
       </Card>
     </div>
   );
+};
+
+const AdminRouteGuard = ({ children }: { children: ReactNode }) => {
+  if (!ADMIN_LOGIN_ENABLED) {
+    return <>{children}</>;
+  }
+
+  return <AdminAuthGate>{children}</AdminAuthGate>;
 };
 
 export default AdminRouteGuard;
